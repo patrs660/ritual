@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ritual" />
-  <meta name="theme-color" content="#120F0D" />
+  <meta name="theme-color" id="metaTheme" content="#120F0D" />
   <title>Ritual — @pat.rs660</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -16,17 +16,38 @@
   <style>
     :root {
       --bg: #120F0D;
-      --surface: rgba(255, 250, 245, 0.035);
+      --bg-rad-1: rgba(229, 207, 160, 0.10);
+      --bg-rad-2: rgba(122, 92, 66, 0.10);
+      --modal-bg: #1A1613;
       --line: rgba(245, 236, 224, 0.10);
       --line-strong: rgba(229, 207, 160, 0.34);
-      --ivory: #F6F1EB;
+      --ink: #F6F1EB;
+      --ink-inv: #120F0D;
       --muted: #9E948A;
       --dim: #6C635B;
-      --champagne: #E5CFA0;
-      --champagne-soft: rgba(229, 207, 160, 0.10);
+      --accent: #E5CFA0;
+      --accent-soft: rgba(229, 207, 160, 0.10);
       --sage: #A4C2A8;
+      --sage-line: rgba(164, 194, 168, 0.35);
       --serif: "Cormorant Garamond", Didot, "Bodoni 72", Georgia, serif;
       --sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #F6F2EB;
+      --bg-rad-1: rgba(196, 168, 120, 0.14);
+      --bg-rad-2: rgba(180, 155, 130, 0.08);
+      --modal-bg: #FBF8F3;
+      --line: rgba(29, 23, 20, 0.11);
+      --line-strong: rgba(154, 118, 56, 0.38);
+      --ink: #1D1714;
+      --ink-inv: #FAF7F2;
+      --muted: #6E6258;
+      --dim: #9A8F84;
+      --accent: #9A7638;
+      --accent-soft: rgba(154, 118, 56, 0.09);
+      --sage: #4C7354;
+      --sage-line: rgba(76, 115, 84, 0.35);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -35,47 +56,67 @@
       margin: 0;
       padding: 0;
       background-color: var(--bg);
-      color: var(--ivory);
+      color: var(--ink);
       font-family: var(--sans);
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     body {
       background:
-        radial-gradient(ellipse 85% 45% at 50% -10%, rgba(229, 207, 160, 0.10), transparent 65%),
-        radial-gradient(circle at 90% 95%, rgba(122, 92, 66, 0.10), transparent 45%),
+        radial-gradient(ellipse 85% 45% at 50% -10%, var(--bg-rad-1), transparent 65%),
+        radial-gradient(circle at 90% 95%, var(--bg-rad-2), transparent 45%),
         var(--bg);
       padding: calc(env(safe-area-inset-top) + 20px) 22px calc(env(safe-area-inset-bottom) + 92px);
     }
 
-    .shell {
-      max-width: 440px;
-      margin: 0 auto;
-    }
+    .shell { max-width: 440px; margin: 0 auto; }
 
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 22px;
+      gap: 10px;
     }
 
     .eyebrow {
       font-size: 10px;
       letter-spacing: 0.26em;
       text-transform: uppercase;
-      color: var(--champagne);
+      color: var(--accent);
       font-weight: 500;
     }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover { border-color: var(--line-strong); color: var(--accent); }
+    .icon-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.6; }
 
     .ghost-toggle {
       background: transparent;
       border: 1px solid var(--line);
       color: var(--muted);
       font-family: var(--sans);
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
+      font-size: 10px;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       padding: 6px 11px;
       border-radius: 999px;
@@ -84,8 +125,8 @@
     }
     .ghost-toggle:hover, .ghost-toggle.alt {
       border-color: var(--line-strong);
-      color: var(--champagne);
-      background: var(--champagne-soft);
+      color: var(--accent);
+      background: var(--accent-soft);
     }
 
     .hero { margin-bottom: 20px; }
@@ -98,7 +139,7 @@
       font-size: 42px;
       line-height: 0.98;
       letter-spacing: -0.01em;
-      color: var(--ivory);
+      color: var(--ink);
     }
 
     .hero-meta {
@@ -111,7 +152,7 @@
       font-weight: 300;
     }
 
-    /* Sleek inline rotation strip */
+    /* Inline status strip */
     .status-strip {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
@@ -124,240 +165,171 @@
     }
 
     .metric-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      text-align: left;
-      cursor: pointer;
-      min-width: 0;
+      background: none; border: none; padding: 0; text-align: left;
+      cursor: pointer; min-width: 0;
     }
 
     .metric-label {
-      font-size: 9.5px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--dim);
-      margin-bottom: 4px;
+      font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--dim); margin-bottom: 4px;
     }
 
     .metric-val {
-      font-size: 12.5px;
-      color: var(--ivory);
-      font-weight: 400;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 12.5px; color: var(--ink); font-weight: 400;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .metric-val em {
-      font-style: normal;
-      color: var(--champagne);
-    }
+    .metric-val em { font-style: normal; color: var(--accent); }
 
     .helmet-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--muted);
-      font-family: var(--sans);
-      font-size: 11px;
-      font-weight: 500;
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 11px; border-radius: 999px;
+      border: 1px solid var(--line); background: transparent;
+      color: var(--muted); font-family: var(--sans);
+      font-size: 11px; font-weight: 500; cursor: pointer;
       transition: all 0.2s ease;
     }
     .helmet-chip svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.6; }
     .helmet-chip.on {
-      border-color: var(--champagne);
-      color: var(--champagne);
-      background: var(--champagne-soft);
+      border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
     }
 
-    /* Editorial underline navigation */
-    .nav {
-      display: flex;
-      justify-content: space-between;
+    /* Follower profile bar (only in Share Template mode) */
+    .profile-box {
+      padding: 12px 0 16px;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .profile-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .profile-label {
+      font-size: 9.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--dim);
+      flex-shrink: 0;
+    }
+    .profile-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Editorial underline nav */
+    .nav {
+      display: flex; justify-content: space-between;
+      border-bottom: 1px solid var(--line); margin-bottom: 22px;
     }
 
     .nav-btn {
-      position: relative;
-      background: none;
-      border: none;
-      padding: 0 0 12px 0;
-      font-family: var(--sans);
-      font-size: 11.5px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--dim);
-      cursor: pointer;
-      font-weight: 500;
+      position: relative; background: none; border: none;
+      padding: 0 0 12px 0; font-family: var(--sans);
+      font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--dim); cursor: pointer; font-weight: 500;
       transition: color 0.2s;
     }
-    .nav-btn.active { color: var(--ivory); }
+    .nav-btn.active { color: var(--ink); }
     .nav-btn.active::after {
-      content: "";
-      position: absolute;
-      left: 0; right: 0; bottom: -1px;
-      height: 1.5px;
-      background: var(--champagne);
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+      height: 1.5px; background: var(--accent);
     }
 
     .view { display: none; animation: fadeIn 0.22s ease; }
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Auto-suggested banner (quiet luxury) */
+    /* Smart cue bar */
     .cue-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
-      border: 1px solid var(--line-strong);
-      background: var(--champagne-soft);
-      border-radius: 12px;
-      margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 11px 14px;
+      border: 1px solid var(--line-strong); background: var(--accent-soft);
+      border-radius: 12px; margin-bottom: 18px;
     }
     .cue-kicker {
-      font-size: 9.5px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--champagne);
-      margin-bottom: 2px;
-      font-weight: 600;
+      font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 2px; font-weight: 600;
     }
-    .cue-text {
-      font-size: 12.5px;
-      color: var(--ivory);
-      font-weight: 350;
-      line-height: 1.35;
-    }
+    .cue-text { font-size: 12.5px; color: var(--ink); font-weight: 350; line-height: 1.35; }
     .cue-action {
-      background: none;
-      border: 1px solid var(--line-strong);
-      color: var(--champagne);
-      font-family: var(--sans);
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      padding: 6px 10px;
-      border-radius: 999px;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      background: none; border: 1px solid var(--line-strong); color: var(--accent);
+      font-family: var(--sans); font-size: 10px; letter-spacing: 0.14em;
+      text-transform: uppercase; padding: 6px 10px; border-radius: 999px;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
 
     /* Sub-switch */
     .sub-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      gap: 10px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; gap: 10px;
     }
-
     .seg { display: inline-flex; gap: 18px; }
     .seg-btn {
       background: none; border: none; padding: 0;
       font-family: var(--serif); font-size: 24px; font-style: italic;
       color: var(--dim); cursor: pointer; transition: color 0.2s;
     }
-    .seg-btn.active { color: var(--ivory); }
+    .seg-btn.active { color: var(--ink); }
 
     .progress-wrap {
       display: flex; align-items: center; gap: 8px;
       font-size: 11px; color: var(--muted); letter-spacing: 0.08em;
     }
-    .progress-track {
-      width: 52px; height: 2px; background: var(--line);
-      border-radius: 2px; overflow: hidden;
-    }
-    .progress-fill { height: 100%; background: var(--champagne); transition: width 0.25s ease; }
+    .progress-track { width: 52px; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.25s ease; }
 
-    .night-row {
-      display: flex; gap: 7px; margin-bottom: 16px; flex-wrap: wrap;
-    }
+    .night-row { display: flex; gap: 7px; margin-bottom: 16px; flex-wrap: wrap; }
 
     .chip {
-      background: transparent;
-      border: 1px solid var(--line);
-      color: var(--muted);
-      font-family: var(--sans);
-      font-size: 11px;
-      padding: 6px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.2s;
+      background: transparent; border: 1px solid var(--line); color: var(--muted);
+      font-family: var(--sans); font-size: 11px; padding: 5px 11px;
+      border-radius: 999px; cursor: pointer; transition: all 0.2s;
     }
     .chip.active {
-      border-color: var(--champagne);
-      color: var(--champagne);
-      background: var(--champagne-soft);
+      border-color: var(--accent); color: var(--accent); background: var(--accent-soft);
     }
 
-    /* Editorial numbered ritual rows */
+    /* Numbered ritual rows */
     .ritual-list { border-top: 1px solid var(--line); }
 
     .ritual-row {
-      display: grid;
-      grid-template-columns: 26px 1fr 22px;
-      gap: 14px;
-      align-items: start;
-      padding: 15px 2px;
-      border-bottom: 1px solid var(--line);
-      cursor: pointer;
-      transition: opacity 0.2s ease;
+      display: grid; grid-template-columns: 26px 1fr 22px; gap: 14px;
+      align-items: start; padding: 15px 2px; border-bottom: 1px solid var(--line);
+      cursor: pointer; transition: opacity 0.2s ease;
     }
     .ritual-row.done { opacity: 0.42; }
 
     .step-num {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: 18px;
-      color: var(--champagne);
-      line-height: 1.15;
+      font-family: var(--serif); font-style: italic; font-size: 18px;
+      color: var(--accent); line-height: 1.15;
     }
 
-    .step-title {
-      font-size: 14.5px;
-      font-weight: 450;
-      color: var(--ivory);
-      line-height: 1.3;
-    }
+    .step-title { font-size: 14.5px; font-weight: 450; color: var(--ink); line-height: 1.3; }
     .step-pill {
-      display: inline-block;
-      margin-left: 6px;
-      font-size: 9.5px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--champagne);
+      display: inline-block; margin-left: 6px; font-size: 9.5px;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
       vertical-align: middle;
     }
     .ritual-row.done .step-title { text-decoration: line-through; text-decoration-color: var(--muted); }
-
-    .step-desc {
-      font-size: 12.5px;
-      color: var(--muted);
-      font-weight: 300;
-      margin-top: 3px;
-      line-height: 1.45;
-    }
+    .step-desc { font-size: 12.5px; color: var(--muted); font-weight: 300; margin-top: 3px; line-height: 1.45; }
 
     .radio {
       width: 20px; height: 20px; border-radius: 50%;
-      border: 1px solid rgba(245, 236, 224, 0.28);
+      border: 1px solid var(--line-strong);
       display: grid; place-items: center; margin-top: 2px;
       transition: all 0.2s ease;
     }
     .radio svg {
-      width: 11px; height: 11px; stroke: #120F0D; fill: none;
+      width: 11px; height: 11px; stroke: var(--ink-inv); fill: none;
       stroke-width: 2.2; opacity: 0; transition: opacity 0.15s;
     }
-    .ritual-row.done .radio { background: var(--champagne); border-color: var(--champagne); }
+    .ritual-row.done .radio { background: var(--accent); border-color: var(--accent); }
     .ritual-row.done .radio svg { opacity: 1; }
 
     .actions {
@@ -370,73 +342,60 @@
       font-family: var(--sans); font-size: 10.5px; letter-spacing: 0.15em;
       text-transform: uppercase; color: var(--muted); cursor: pointer;
     }
-    .text-btn:hover { color: var(--champagne); }
+    .text-btn:hover { color: var(--accent); }
 
     .cta-btn {
       width: 100%; margin-top: 18px;
-      background: var(--ivory); color: #120F0D;
+      background: var(--ink); color: var(--ink-inv);
       border: none; border-radius: 999px; padding: 13px 18px;
       font-family: var(--sans); font-size: 11.5px; font-weight: 600;
       letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
       transition: opacity 0.18s;
     }
     .cta-btn.subtle {
-      background: transparent;
-      color: var(--champagne);
-      border: 1px solid var(--line-strong);
-      margin-top: 10px;
+      background: transparent; color: var(--accent);
+      border: 1px solid var(--line-strong); margin-top: 10px;
     }
     .cta-btn:active { opacity: 0.85; }
 
-    /* Rotation tracker table */
+    /* Rotation tracker rows */
     .rot-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 15px 0;
-      border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 15px 0; border-bottom: 1px solid var(--line);
     }
     .rot-row:first-of-type { border-top: 1px solid var(--line); }
-    .rot-title { font-size: 14px; font-weight: 450; color: var(--ivory); }
+    .rot-title { font-size: 14px; font-weight: 450; color: var(--ink); }
     .rot-meta { font-size: 12px; color: var(--muted); font-weight: 300; margin-top: 3px; }
+    .rot-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .rot-status {
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      color: var(--muted);
-      background: transparent;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
+      font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+      padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line);
+      color: var(--muted); background: transparent; cursor: pointer; white-space: nowrap;
     }
-    .rot-status.due {
-      border-color: var(--champagne);
-      color: var(--champagne);
-      background: var(--champagne-soft);
+    .rot-status.due { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .rot-status.done { border-color: var(--sage-line); color: var(--sage); }
+
+    .cal-btn {
+      font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 6px 8px; border-radius: 999px; border: 1px solid var(--line);
+      color: var(--dim); background: transparent; cursor: pointer;
     }
-    .rot-status.done {
-      border-color: rgba(164, 194, 168, 0.35);
-      color: var(--sage);
-    }
+    .cal-btn:hover { color: var(--accent); border-color: var(--line-strong); }
 
     /* Hair wash cycle */
     .wash-block { padding: 17px 0; border-bottom: 1px solid var(--line); transition: opacity 0.2s; }
     .wash-block:first-child { border-top: 1px solid var(--line); }
     .wash-block.inactive { opacity: 0.48; }
     .wash-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-    .wash-name { font-family: var(--serif); font-size: 23px; font-style: italic; font-weight: 400; color: var(--ivory); }
-    .wash-tag { font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--champagne); }
+    .wash-name { font-family: var(--serif); font-size: 23px; font-style: italic; font-weight: 400; color: var(--ink); }
+    .wash-tag { font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
     .wash-lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
     .wash-lines li { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.45; }
-    .wash-lines li b { color: var(--ivory); font-weight: 500; }
+    .wash-lines li b { color: var(--ink); font-weight: 500; }
 
     .section-heading {
       font-family: var(--serif); font-style: italic; font-size: 25px;
-      font-weight: 400; margin: 28px 0 12px; color: var(--ivory);
+      font-weight: 400; margin: 28px 0 12px; color: var(--ink);
     }
     .section-heading.first { margin-top: 0; }
 
@@ -444,28 +403,52 @@
     .note-row:first-of-type { border-top: 1px solid var(--line); }
     .note-kicker {
       font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
-      color: var(--champagne); margin-bottom: 5px; font-weight: 500;
+      color: var(--accent); margin-bottom: 5px; font-weight: 500;
     }
     .note-text { font-size: 13.5px; line-height: 1.55; color: var(--muted); font-weight: 300; }
-    .note-text b { color: var(--ivory); font-weight: 500; }
+    .note-text b { color: var(--ink); font-weight: 500; }
+
+    /* Story card share bar */
+    .share-strip {
+      margin-top: 32px;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .share-title { font-family: var(--serif); font-style: italic; font-size: 21px; color: var(--ink); }
+    .share-sub { font-size: 11.5px; color: var(--muted); font-weight: 300; margin-top: 2px; }
+    .share-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: 1px solid var(--line-strong);
+      color: var(--accent); border-radius: 999px;
+      padding: 9px 14px; font-family: var(--sans);
+      font-size: 10.5px; font-weight: 500; letter-spacing: 0.14em;
+      text-transform: uppercase; cursor: pointer; white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .share-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.7; }
 
     .colophon {
-      margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--line);
+      margin-top: 20px;
       display: flex; justify-content: space-between; align-items: center;
       font-size: 10.5px; color: var(--dim); letter-spacing: 0.08em;
     }
     .colophon b { color: var(--muted); font-weight: 500; }
 
     dialog {
-      background: #1A1613; color: var(--ivory);
+      background: var(--modal-bg); color: var(--ink);
       border: 1px solid var(--line-strong); border-radius: 20px;
       width: min(92vw, 410px); padding: 22px;
     }
-    dialog::backdrop { background: rgba(8, 6, 5, 0.78); backdrop-filter: blur(6px); }
-    dialog h3 { margin: 0 0 6px; font-family: var(--serif); font-style: italic; font-size: 26px; font-weight: 400; color: var(--ivory); }
+    dialog::backdrop { background: rgba(8, 6, 5, 0.72); backdrop-filter: blur(6px); }
+    dialog h3 { margin: 0 0 6px; font-family: var(--serif); font-style: italic; font-size: 26px; font-weight: 400; color: var(--ink); }
     dialog p { margin: 0 0 12px; font-size: 12px; color: var(--muted); font-weight: 300; }
     dialog textarea {
-      width: 100%; background: rgba(255,255,255,0.03); color: var(--ivory);
+      width: 100%; background: transparent; color: var(--ink);
       border: 1px solid var(--line); border-radius: 12px; padding: 12px;
       font-family: var(--sans); font-size: 12.5px; line-height: 1.5; resize: vertical;
     }
@@ -482,7 +465,10 @@
   <div class="shell">
     <div class="topbar">
       <span class="eyebrow">PAT.RS660 · RITUAL</span>
-      <button class="ghost-toggle" id="presetToggle">My Shelf</button>
+      <div class="top-controls">
+        <button class="icon-btn" id="themeBtn" title="Toggle Dark / Light mode" aria-label="Toggle theme"></button>
+        <button class="ghost-toggle" id="presetToggle">My Shelf</button>
+      </div>
     </div>
 
     <div class="hero">
@@ -506,6 +492,26 @@
         <svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0v3a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-3Z"/><path d="M12 11h7.5"/></svg>
         Ride Day
       </button>
+    </div>
+
+    <!-- Follower Skin & Hair Type selector (visible only in Share Template mode) -->
+    <div class="profile-box" id="profileBox" style="display:none;">
+      <div class="profile-line">
+        <span class="profile-label">Skin</span>
+        <div class="profile-pills" id="skinTypePills">
+          <button class="chip" data-skintype="balanced">Balanced</button>
+          <button class="chip" data-skintype="dry">Dry / Sensitive</button>
+          <button class="chip" data-skintype="oily">Oily / Blemish</button>
+        </div>
+      </div>
+      <div class="profile-line">
+        <span class="profile-label">Hair</span>
+        <div class="profile-pills" id="hairTypePills">
+          <button class="chip" data-hairtype="normal">Normal</button>
+          <button class="chip" data-hairtype="oily">Oily / Flaky</button>
+          <button class="chip" data-hairtype="dry">Dry / Bleached</button>
+        </div>
+      </div>
     </div>
 
     <nav class="nav" role="tablist">
@@ -533,13 +539,13 @@
 
       <div class="night-row" id="nightRow" style="display:none;">
         <button class="chip active" data-night="retinoid">Retinoid</button>
-        <button class="chip" data-night="tranexamic">Tone Night</button>
+        <button class="chip" data-night="tranexamic">Tone / Pore</button>
         <button class="chip" data-night="peel">Peel Night</button>
       </div>
 
       <div class="ritual-list" id="skinList"></div>
 
-      <button class="cta-btn" id="logNightBtn" style="display:none;" onclick="logTonightDone()">Log Tonight's Routine Done</button>
+      <button class="cta-btn" id="logNightBtn" style="display:none;" onclick="logTonightDone()">Complete Tonight &amp; Update Rotation</button>
 
       <div class="actions">
         <button class="text-btn" onclick="resetCurrentSkin()">Reset Checks</button>
@@ -558,10 +564,28 @@
       <div id="blowoutContainer"></div>
     </section>
 
-    <!-- ROTATION (SMART SCHEDULE + LONG-TERM SWAPS) -->
+    <!-- ROTATION -->
     <section class="view" id="view-rotate">
       <h2 class="section-heading first">Active Rotation</h2>
       <div id="rotationTracker"></div>
+
+      <h2 class="section-heading">Do Not Layer Together</h2>
+      <div class="note-row">
+        <div class="note-kicker">Retinoid ≠ Strong AHA/BHA Peel</div>
+        <div class="note-text">Never stack chemical peels on the same evening as retinol, retinal, or tretinoin — alternate nights cleanly to keep your barrier calm.</div>
+      </div>
+      <div class="note-row">
+        <div class="note-kicker">Vitamin C Goes Morning</div>
+        <div class="note-text">Pair antioxidants with <b>AM SPF</b> to neutralise daytime UV free radicals and keep evenings clear for retinoids.</div>
+      </div>
+      <div class="note-row">
+        <div class="note-kicker">Pause 5–7 Days Before Treatments</div>
+        <div class="note-text">Pause retinoids and strong exfoliating acids <b>5–7 days prior</b> to brow waxing, microneedling, or in-clinic peels.</div>
+      </div>
+      <div class="note-row">
+        <div class="note-kicker">Physical Scrubs = Body Only</div>
+        <div class="note-text">Keep exfoliating soap bars and grainy scrubs for chest, back, and pre-IPL legs — never on your daily facial barrier.</div>
+      </div>
 
       <h2 class="section-heading">Shelf Upgrade Roadmap</h2>
       <div id="upgradeList"></div>
@@ -580,15 +604,15 @@
       </div>
       <div class="note-row">
         <div class="note-kicker">01 · Mineral Prep (1–2 Days Prior)</div>
-        <div class="note-text">Clarify with <b>Natura Lumina Detox</b> (or a Malibu C Hard Water sachet) so London limescale does not block even colour absorption.</div>
+        <div class="note-text">Clarify with a detox shampoo (or Malibu C Hard Water sachet) so hard-water limescale does not block even colour absorption.</div>
       </div>
       <div class="note-row">
         <div class="note-kicker">02 · Even-Banding Timing</div>
-        <div class="note-text">On towel-dried hair, saturate <b>lighter mid-lengths &amp; ends first for 15 minutes</b>, then comb through <b>roots for the final 5 minutes only</b>. Rinse cool and seal with <b>Ekos Murumuru Mask</b>.</div>
+        <div class="note-text">On towel-dried hair, saturate <b>lighter mid-lengths &amp; ends first for 15 minutes</b>, then comb through <b>roots for the final 5 minutes only</b>. Rinse cool and seal with a rich mask.</div>
       </div>
       <div class="note-row">
         <div class="note-kicker">03 · Maintain &amp; Match</div>
-        <div class="note-text">Retire chamomile lightening washes (<b>Tio Nacho Clareador</b>). Pre-coat ends with Skala or Yamasterol before scalp resets. Refresh gloss every <b>6–8 weeks</b>.</div>
+        <div class="note-text">Avoid chamomile lightening washes. Pre-coat ends before scalp resets. Refresh gloss every <b>6–8 weeks</b>, and colour-match a <b>20" Remy halo</b> only after glossing.</div>
       </div>
     </section>
 
@@ -613,6 +637,17 @@
       </div>
     </section>
 
+    <div class="share-strip">
+      <div>
+        <div class="share-title">Save Story Card</div>
+        <div class="share-sub">9:16 editorial card of your current routine</div>
+      </div>
+      <button class="share-btn" id="storyBtn" onclick="exportStoryCard()">
+        <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
+        Export PNG
+      </button>
+    </div>
+
     <footer class="colophon">
       <span>Safari Share → <b>Add to Home Screen</b></span>
       <span><b>@pat.rs660</b></span>
@@ -630,140 +665,179 @@
   </dialog>
 
   <script>
-    const DATA = {
-      pat: {
-        pill: "My Shelf",
-        sub: "Pat's Shelf · Auto-Rotation On",
-        am: [
-          { name: "Lukewarm water rinse", note: "Or 1 pump Caudalie Vinoclean only if waking oily" },
-          { name: "COSRX Snail 96 Mucin", note: "1–2 pumps on damp skin for instant hydration & bounce" },
-          { name: "Anua Peach 70% Niacin", note: "Even tone, luminosity & refined T-zone pores" },
-          { name: "LRP Hyalu B5 SPF 30", note: "Indoor UK days · toggle Ride Day for outdoor SPF 60", rideName: "LRP Anthelios HydraOX SPF 60", rideNote: "Outdoor & riding days — high UVA + antioxidants, zero cast" }
+    const PAT_DATA = {
+      am: [
+        { name: "Lukewarm water rinse", note: "Or 1 pump Caudalie Vinoclean only if waking oily" },
+        { name: "COSRX Snail 96 Mucin", note: "1–2 pumps on damp skin for instant hydration & bounce" },
+        { name: "Anua Peach 70% Niacin", note: "Even tone, luminosity & refined T-zone pores" },
+        { name: "LRP Hyalu B5 SPF 30", note: "Indoor UK days · toggle Ride Day for outdoor SPF 60", rideName: "LRP Anthelios HydraOX SPF 60", rideNote: "Outdoor & riding days — high UVA + antioxidants, zero cast" }
+      ],
+      pm: {
+        retinoid: [
+          { name: "Natura Chronos Cleansing Oil", note: "Dissolves SPF & waterproof NYX liner (+ Bi-Phase on eyes)" },
+          { name: "Caudalie Vinoclean or CeraVe", note: "Gentle 2nd cleanse — keep scrub bars strictly for body" },
+          { name: "COSRX Snail 96 Mucin", note: "Light hydrating buffer layer" },
+          { name: "REN Bio Retinoid Serum + Cream", note: "Press 2 drops REN Oil or Rose Hip Oil on top if winter-dry" },
+          { name: "Ordinary PHA 5% Lip Serum + Balm", note: "Use on lip-exfoliation nights (2–3×/wk); plain balm other nights", lipFlag: true }
         ],
-        pm: {
-          retinoid: [
-            { name: "Natura Chronos Cleansing Oil", note: "Dissolves SPF & waterproof NYX liner (+ Bi-Phase on eyes)" },
-            { name: "Caudalie Vinoclean or CeraVe", note: "Gentle 2nd cleanse — keep scrub bars strictly for body" },
-            { name: "COSRX Snail 96 Mucin", note: "Light hydrating buffer layer" },
-            { name: "REN Bio Retinoid Serum + Cream", note: "Press 2 drops REN Oil or Rose Hip Oil on top if winter-dry" },
-            { name: "Ordinary PHA 5% Lip Serum + Balm", note: "Use on lip-exfoliation nights (2–3×/wk); plain balm other nights", lipFlag: true }
-          ],
-          tranexamic: [
-            { name: "Natura Chronos Cleansing Oil", note: "First cleanse for SPF & makeup" },
-            { name: "Caudalie Vinoclean or CeraVe", note: "Gentle water cleanse" },
-            { name: "COSRX Snail 96 Mucin", note: "Damp-skin hydration" },
-            { name: "Boots Tranexamic Acid Serum", note: "Softens uneven tone & post-blemish marks (1×/wk)" },
-            { name: "REN Bio Retinoid Youth Cream", note: "Barrier seal + overnight lip balm" }
-          ],
-          peel: [
-            { name: "Double Cleanse & Towel Dry", note: "Skin must be completely dry before applying acids" },
-            { name: "Ordinary AHA 30% + BHA 2% Peel", note: "Thin even layer · 5–7 mins max · avoid eye contour" },
-            { name: "Cool-Lukewarm Rinse", note: "Skip retinoids and all other actives tonight" },
-            { name: "COSRX Snail 96 + REN Youth Cream", note: "Generous barrier recovery + overnight lip balm" }
-          ]
-        },
-        washes: [
-          {
-            num: "01", short: "Scalp Reset", title: "01 · Scalp Reset", freq: "Once weekly",
-            steps: [
-              "<b>Pre-poo ends (5m):</b> Skala Abacate or Yamasterol on dry lengths",
-              "<b>Scalp wash (2–3m):</b> Neutrogena T/Gel 3% Salicylic or Lumina Detox",
-              "<b>Mask ends only:</b> Natura Ekos Murumuru Restoring Mask (5–10m)"
-            ]
-          },
-          {
-            num: "02", short: "Growth", title: "02 · Strength & Growth", freq: "Mid-week",
-            steps: [
-              "<b>Shampoo:</b> Natura Lumina Antiqueda or Ekos Patauá",
-              "<b>Condition:</b> Ekos Patauá Conditioner or Mask on mid-lengths & ends",
-              "<b>Dry scalp nights:</b> Lumina Antiqueda Scalp Serum 2–3×/wk"
-            ]
-          },
-          {
-            num: "03", short: "Helmet Fresh", title: "03 · Oil & Helmet Reset", freq: "Post-ride",
-            steps: [
-              "<b>Shampoo:</b> Natura Lumina Antioleosidade or Body Shop Ginger",
-              "<b>Condition:</b> Pantene Hair Glowtox Conditioner for weightless shine",
-              "<b>Finish:</b> 1–2 drops Glowtox Oil or Argan Oil on ends only"
-            ]
-          }
+        tranexamic: [
+          { name: "Natura Chronos Cleansing Oil", note: "First cleanse for SPF & makeup" },
+          { name: "Caudalie Vinoclean or CeraVe", note: "Gentle water cleanse" },
+          { name: "COSRX Snail 96 Mucin", note: "Damp-skin hydration" },
+          { name: "Boots Tranexamic Acid Serum", note: "Softens uneven tone & post-blemish marks (1×/wk)" },
+          { name: "REN Bio Retinoid Youth Cream", note: "Barrier seal + overnight lip balm" }
         ],
-        blowout: [
-          { k: "Dyson Airwrap Hold", t: "Damp crown: <b>Color Wow Raise the Root</b> · Lengths: <b>L'Oréal Tecni.ART PLI</b> (or Olaplex Blow Dry Mist) · Dry 80% → Airwrap + cool shot → light mist <b>Elnett</b>." },
-          { k: "Smart Off-Face Repurpose", t: "Use <b>The Ordinary Glycolic 7%</b> on underarms, heels, and legs between Braun IPL sessions to prevent ingrowns." }
-        ],
-        upgrades: [
-          { k: "In 6–8 Weeks · When REN Finishes", t: "Graduate from plant bio-retinoid to a <b>true retinoid</b>: <b>Medik8 Crystal Retinal 3</b> or UK prescription <b>Dermatica / Skin+Me</b> (start 2–3 nights/wk)." },
-          { k: "When Caudalie / CeraVe Finishes", t: "Pull <b>Natura Chronos Limpeza Suave</b> from backstock so every cleanser gets used fresh without cluttering your sink." },
-          { k: "Every 6–8 Weeks · Hair Colour", t: "Refresh <b>Wella Color Touch 4/71 + 1.9%</b> gloss (ends 15m → roots 5m) once warm bands start peeking back." },
-          { k: "Late Feb / March · Clinic Pick", t: "After 6–8 weeks on a locked-in home routine: <b>Medical Microneedling</b> (#1 ROI) · optional <b>Polynucleotides</b> for under-eyes/bounce." }
+        peel: [
+          { name: "Double Cleanse & Towel Dry", note: "Skin must be completely dry before applying acids" },
+          { name: "Ordinary AHA 30% + BHA 2% Peel", note: "Thin even layer · 5–7 mins max · avoid eye contour" },
+          { name: "Cool-Lukewarm Rinse", note: "Skip retinoids and all other actives tonight" },
+          { name: "COSRX Snail 96 + REN Youth Cream", note: "Generous barrier recovery + overnight lip balm" }
         ]
       },
-      starter: {
-        pill: "Share Template",
-        sub: "Universal Rider Template · Auto-Rotation On",
+      washes: [
+        {
+          num: "01", short: "Scalp Reset", title: "01 · Scalp Reset", freq: "Once weekly",
+          steps: [
+            "<b>Pre-poo ends (5m):</b> Skala Abacate or Yamasterol on dry lengths",
+            "<b>Scalp wash (2–3m):</b> Neutrogena T/Gel 3% Salicylic or Lumina Detox",
+            "<b>Mask ends only:</b> Natura Ekos Murumuru Restoring Mask (5–10m)"
+          ]
+        },
+        {
+          num: "02", short: "Growth", title: "02 · Strength & Growth", freq: "Mid-week",
+          steps: [
+            "<b>Shampoo:</b> Natura Lumina Antiqueda or Ekos Patauá",
+            "<b>Condition:</b> Ekos Patauá Conditioner or Mask on mid-lengths & ends",
+            "<b>Dry scalp nights:</b> Lumina Antiqueda Scalp Serum 2–3×/wk"
+          ]
+        },
+        {
+          num: "03", short: "Helmet Fresh", title: "03 · Oil & Helmet Reset", freq: "Post-ride",
+          steps: [
+            "<b>Shampoo:</b> Natura Lumina Antioleosidade or Body Shop Ginger",
+            "<b>Condition:</b> Pantene Hair Glowtox Conditioner for weightless shine",
+            "<b>Finish:</b> 1–2 drops Glowtox Oil or Argan Oil on ends only"
+          ]
+        }
+      ],
+      blowout: [
+        { k: "Dyson Airwrap Hold", t: "Damp crown: <b>Color Wow Raise the Root</b> · Lengths: <b>L'Oréal Tecni.ART PLI</b> (or Olaplex Blow Dry Mist) · Dry 80% → Airwrap + cool shot → light mist <b>Elnett</b>." },
+        { k: "Smart Off-Face Repurpose", t: "Use <b>The Ordinary Glycolic 7%</b> on underarms, heels, and legs between Braun IPL sessions to prevent ingrowns." }
+      ],
+      upgrades: [
+        { k: "In 6–8 Weeks · When REN Finishes", t: "Graduate from plant bio-retinoid to a <b>true retinoid</b>: <b>Medik8 Crystal Retinal 3</b> or UK prescription <b>Dermatica / Skin+Me</b> (start 2–3 nights/wk)." },
+        { k: "When Caudalie / CeraVe Finishes", t: "Pull <b>Natura Chronos Limpeza Suave</b> from backstock so every cleanser gets used fresh without cluttering your sink." },
+        { k: "Every 6–8 Weeks · Hair Colour", t: "Refresh <b>Wella Color Touch 4/71 + 1.9%</b> gloss (ends 15m → roots 5m) once warm bands start peeking back." },
+        { k: "Late Feb / March · Clinic Pick", t: "After 6–8 weeks on a locked-in home routine: <b>Medical Microneedling</b> (#1 ROI) · optional <b>Polynucleotides</b> for under-eyes/bounce." }
+      ]
+    };
+
+    const STARTER_SKIN = {
+      balanced: {
         am: [
           { name: "Lukewarm Water Rinse", note: "Preserves morning lipid barrier" },
           { name: "Hydrating Essence", note: "Hyaluronic acid or snail mucin on damp skin" },
           { name: "Niacinamide or Vitamin C", note: "Daytime antioxidant & glow support" },
-          { name: "Invisible SPF 50+", note: "Zero-cast formula that sits cleanly under base", rideName: "High-UVA Matte-Satin SPF 50+", rideNote: "Outdoor & riding days — won't smear onto helmet cheek pads" }
+          { name: "Invisible SPF 50+", note: "Zero-cast formula under makeup", rideName: "High-UVA Matte-Satin SPF 50+", rideNote: "Outdoor & riding days — won't smear onto helmet cheek pads" }
         ],
         pm: {
           retinoid: [
             { name: "Cleansing Oil or Balm", note: "Dissolves SPF & waterproof eye liner cleanly" },
             { name: "Gentle Cream / Foam Wash", note: "Avoid harsh physical scrub bars on the face" },
             { name: "Hydrating Essence", note: "Optional soothing buffer layer" },
-            { name: "Retinal / Retinol + Ceramide Cream", note: "Primary collagen & fine-line active (4–5×/wk)" },
+            { name: "Retinal / Retinol + Ceramide Cream", note: "Core collagen & fine-line active (4–5×/wk)" },
             { name: "Exfoliating Lip Serum + Balm", note: "2–3 nights/wk for wind & helmet-dry lips", lipFlag: true }
           ],
           tranexamic: [
             { name: "Double Cleanse", note: "Oil cleanse followed by gentle water wash" },
             { name: "Soothing Essence", note: "Snail mucin, panthenol, or centella" },
-            { name: "Tranexamic or Azelaic Acid", note: "Calms redness, pores & uneven tone (1×/wk)" },
+            { name: "Tranexamic or Azelaic Acid", note: "Softens uneven tone & marks (1×/wk)" },
             { name: "Ceramide Night Cream", note: "Locks in barrier moisture overnight" }
           ],
           peel: [
             { name: "Double Cleanse & Fully Dry", note: "Never layer strong acids onto damp skin" },
-            { name: "Chemical Exfoliant (AHA/BHA)", note: "5–7 minutes max · every 10–14 days" },
+            { name: "Chemical Exfoliant (AHA/BHA)", note: "5–7 mins max · every 10–14 days" },
             { name: "Barrier Cream Only", note: "Zero retinoids or additional actives tonight" }
           ]
-        },
-        washes: [
-          {
-            num: "01", short: "Scalp Reset", title: "01 · Hard-Water & Scalp Reset", freq: "Once weekly",
-            steps: [
-              "<b>Pre-poo ends:</b> Light mask on dry ends before shampooing",
-              "<b>Clarify / Salicylic wash:</b> Leave on scalp 2–3 mins to clear buildup",
-              "<b>Deep mask:</b> Rich butter mask on lengths & ends only"
-            ]
-          },
-          {
-            num: "02", short: "Repair", title: "02 · Strength & Bond Wash", freq: "Mid-week",
-            steps: [
-              "<b>Shampoo:</b> Gentle strengthening wash",
-              "<b>Condition:</b> Bond-repair or nourishing mask on ends"
-            ]
-          },
-          {
-            num: "03", short: "Helmet Fresh", title: "03 · Lightweight Post-Ride", freq: "Post-ride",
-            steps: [
-              "<b>Shampoo:</b> Scalp-balancing wash after helmet sweat",
-              "<b>Finish:</b> Weightless conditioner + 1–2 drops dry oil on ends"
-            ]
-          }
+        }
+      },
+      dry: {
+        am: [
+          { name: "Lukewarm Water Only", note: "Skip morning cleanser to protect natural oils" },
+          { name: "Hydrating Essence / Glycerin Mist", note: "Layer generously onto damp skin" },
+          { name: "Barrier Ceramide Cream", note: "Rich panthenol + ceramides for wind protection" },
+          { name: "Hydrating SPF 50+", note: "Dewy cream sunscreen — zero tight finish", rideName: "Rich Broad-Spectrum SPF 50+", rideNote: "Protects against cold wind & UV burn on rides" }
         ],
-        blowout: [
-          { k: "Heat Styling Hold", t: "Root-lift spray at crown · thermo-modelling spray through lengths · dry 80% → style + cool shot → flexible mist." },
-          { k: "Coffee-Stop Volume", t: "Flip your part to the opposite side and lift the crown for 10 seconds as soon as your helmet comes off." }
+        pm: {
+          retinoid: [
+            { name: "Nourishing Cleansing Balm", note: "Melts SPF & makeup without stripping" },
+            { name: "Cream / Milk Cleanser", note: "Non-foaming gentle 2nd cleanse" },
+            { name: "Ceramide Cream (Buffer Layer)", note: "Sandwich method prevents retinoid flaking" },
+            { name: "Gentle Retinal or Bakuchiol + Facial Oil", note: "3×/wk · seal with 2 drops rosehip or squalane" },
+            { name: "PHA Lip Serum + Thick Lanolin Balm", note: "Overnight repair for chapped lips", lipFlag: true }
+          ],
+          tranexamic: [
+            { name: "Cleansing Balm + Cream Wash", note: "Zero tightness after rinsing" },
+            { name: "Soothing Panthenol / Snail Essence", note: "Deep water hydration" },
+            { name: "Azelaic Acid 10% or Tranexamic", note: "Calms redness without drying" },
+            { name: "Barrier Repair Balm (B5)", note: "Thin overnight slugging seal" }
+          ],
+          peel: [
+            { name: "Gentle Cleanse & Dry", note: "Ensure skin is calm with no open flakes" },
+            { name: "Mild Lactic Acid 5% or PHA", note: "Gentler resurfacing alternative to strong peels" },
+            { name: "Rich Ceramide + B5 Cream", note: "Skip all other actives tonight" }
+          ]
+        }
+      },
+      oily: {
+        am: [
+          { name: "Gentle Foaming Cleanser", note: "Clears overnight sebum without stripping" },
+          { name: "Niacinamide 5% or Azelaic Serum", note: "Balances shine & refines T-zone pores" },
+          { name: "Oil-Free Gel Moisturiser", note: "Featherlight hydration that won't clog" },
+          { name: "Fluid Matte SPF 50+", note: "Invisible non-comedogenic finish", rideName: "Sweat-Resistant Fluid SPF 50+", rideNote: "Stays matte under helmet chin straps" }
         ],
-        upgrades: [
-          { k: "After 6–8 Weeks", t: "Step up gently to a stronger retinal/retinoid once your skin barrier handles 4–5 nights/wk with zero flaking." },
-          { k: "Every 6–8 Weeks", t: "Refresh an acidic demi-permanent hair gloss to seal porosity and keep colour rich without root lift." }
-        ]
+        pm: {
+          retinoid: [
+            { name: "Micellar Water or Light Cleansing Oil", note: "Removes waterproof liner & SPF completely" },
+            { name: "Gentle Gel Cleanser", note: "Clean rinse along jaw & hairline (helmet zone)" },
+            { name: "Retinal or Adapalene Gel", note: "Unclogs pores & boosts cell turnover (3–5×/wk)" },
+            { name: "Lightweight Ceramide Lotion", note: "Even oily skin needs barrier repair" },
+            { name: "Lip Serum + Balm", note: "2–3 nights/wk", lipFlag: true }
+          ],
+          tranexamic: [
+            { name: "Double Cleanse", note: "Light cleansing oil + gel wash" },
+            { name: "2% Salicylic Acid (BHA) Liquid", note: "Dab on T-zone, nose & chin to clear pores" },
+            { name: "Niacinamide or Tranexamic Serum", note: "Fades post-blemish marks" },
+            { name: "Light Oil-Free Moisturiser", note: "Breathable overnight finish" }
+          ],
+          peel: [
+            { name: "Double Cleanse & Towel Dry", note: "Skin must be completely dry" },
+            { name: "BHA/AHA Clarifying Peel", note: "5–7 mins max every 10–14 days" },
+            { name: "Soothing Gel-Cream Only", note: "Skip retinoids tonight" }
+          ]
+        }
       }
     };
 
-    const KEY = 'pat_ritual_v3_state';
+    const STARTER_HAIR = {
+      normal: [
+        { num: "01", short: "Clarify", title: "01 · Hard-Water Reset", freq: "Once weekly", steps: ["<b>Pre-poo ends:</b> Light mask on dry ends before washing", "<b>Clarifying wash:</b> Leave on scalp 2 mins to lift buildup", "<b>Mask ends only:</b> Hydrating mask for 5 mins"] },
+        { num: "02", short: "Strength", title: "02 · Strength & Shine", freq: "Mid-week", steps: ["<b>Shampoo:</b> Gentle everyday wash", "<b>Condition:</b> Smoothing conditioner mid-lengths to ends"] },
+        { num: "03", short: "Post-Ride", title: "03 · Helmet Fresh", freq: "Post-ride", steps: ["<b>Shampoo:</b> Scalp-balancing wash after helmet sweat", "<b>Finish:</b> Weightless conditioner + 1 drop oil on ends"] }
+      ],
+      oily: [
+        { num: "01", short: "Scalp Reset", title: "01 · Anti-Flake & Oil Reset", freq: "1–2× weekly", steps: ["<b>Pre-poo ends:</b> Coat dry ends first to prevent dryness", "<b>Medicated wash:</b> 2–3% Salicylic or Ketoconazole on scalp (leave 3m)", "<b>Light conditioner:</b> Ends only — never touch roots"] },
+        { num: "02", short: "Balance", title: "02 · Oil-Control Wash", freq: "Mid-week", steps: ["<b>Double shampoo scalp:</b> Lightweight oil-balancing wash", "<b>Condition:</b> Featherlight mist or rinse-out on tips only"] },
+        { num: "03", short: "Post-Ride", title: "03 · Sweat Detox", freq: "Post-ride", steps: ["<b>Clarify roots:</b> Detox shampoo after sweaty rides", "<b>Crown lift:</b> Root-lift spray before blow-drying upside down"] }
+      ],
+      dry: [
+        { num: "01", short: "Bond Repair", title: "01 · Bond & Gloss Reset", freq: "Once weekly", steps: ["<b>Pre-wash bond mask:</b> 10 mins before shampooing", "<b>Gentle sulphate-free wash:</b> Massage scalp only", "<b>Rich butter mask:</b> Mid-lengths to ends for 10 mins"] },
+        { num: "02", short: "Hydrate", title: "02 · Deep Moisture Wash", freq: "Mid-week", steps: ["<b>Hydrating shampoo:</b> Low-lather creamy wash", "<b>Leave-in + oil:</b> Seal damp ends before heat styling"] },
+        { num: "03", short: "Chelate", title: "03 · Mineral Detox", freq: "Bi-weekly", steps: ["<b>Hard-water reset:</b> Gentle chelating wash to kill brassiness", "<b>Deep mask + gloss:</b> Restores mirror shine on porous ends"] }
+      ]
+    };
+
+    const KEY = 'pat_ritual_v4_state';
     const today = new Date().toISOString().slice(0, 10);
     const defaultTod = new Date().getHours() >= 17 ? 'pm' : 'am';
     const urlPreset = new URLSearchParams(window.location.search).get('mode') === 'starter' ? 'starter' : 'pat';
@@ -771,9 +845,12 @@
     function load() {
       const base = {
         preset: urlPreset,
+        theme: 'dark',
+        skinType: 'balanced',
+        hairType: 'normal',
         tab: 'skin',
         tod: defaultTod,
-        night: null, // null = follow smart recommendation automatically
+        night: null,
         ride: false,
         washIdx: 0,
         lastWash: null,
@@ -789,14 +866,10 @@
         custom: {}
       };
       try {
-        const raw = localStorage.getItem(KEY) || localStorage.getItem('pat_ritual_v2_state') || '{}';
+        const raw = localStorage.getItem(KEY) || localStorage.getItem('pat_ritual_v3_state') || '{}';
         const s = Object.assign(base, JSON.parse(raw));
         if (urlPreset === 'starter' && !localStorage.getItem(KEY)) s.preset = 'starter';
-        if (s.date !== today) {
-          s.date = today;
-          s.checks = {};
-          s.night = null; // re-evaluate smart pick each new day
-        }
+        if (s.date !== today) { s.date = today; s.checks = {}; s.night = null; }
         return s;
       } catch { return base; }
     }
@@ -809,6 +882,18 @@
       return Math.max(0, Math.round((new Date(today) - new Date(iso)) / 86400000));
     }
 
+    function getWashes() {
+      return st.preset === 'pat' ? PAT_DATA.washes : STARTER_HAIR[st.hairType];
+    }
+
+    function getBaseSteps(tod, nightType) {
+      if (st.preset === 'pat') {
+        return tod === 'am' ? PAT_DATA.am : PAT_DATA.pm[nightType];
+      }
+      const s = STARTER_SKIN[st.skinType];
+      return tod === 'am' ? s.am : s.pm[nightType];
+    }
+
     function getRecommendedNight() {
       const dPeel = daysAgo(st.lastPeel);
       const dTone = daysAgo(st.lastTone);
@@ -816,53 +901,52 @@
         return { type: 'peel', label: 'Peel Night', reason: `Last peel was ${dPeel} days ago (10–14d cycle). Skip retinoid tonight.` };
       }
       if (dTone === null && st.lastPmLoggedDate && st.lastPmLoggedDate !== today) {
-        return { type: 'tranexamic', label: 'Tone Night', reason: 'Weekly Tranexamic Acid slot — gentle glow & mark fading.' };
+        return { type: 'tranexamic', label: 'Tone / Pore Night', reason: 'Weekly targeted slot — gentle glow & mark fading.' };
       }
       if (dTone !== null && dTone >= 6 && (dPeel === null || dPeel >= 2)) {
-        return { type: 'tranexamic', label: 'Tone Night', reason: `Last Tranexamic night was ${dTone} days ago (1×/wk cycle).` };
+        return { type: 'tranexamic', label: 'Tone / Pore Night', reason: `Last Tone night was ${dTone} days ago (1×/wk cycle).` };
       }
       return { type: 'retinoid', label: 'Retinoid Night', reason: 'Core 4–5×/wk collagen & smoothing night.' };
     }
 
-    function activeNightType() {
-      return st.night || getRecommendedNight().type;
+    function activeNightType() { return st.night || getRecommendedNight().type; }
+    function isLipDue() { const d = daysAgo(st.lastLip); return d === null || d >= 3; }
+    function isScalpSerumDue() { const d = daysAgo(st.lastScalpSerum); return d === null || d >= 3; }
+
+    function stepKey(tod, nightType) {
+      const prof = st.preset === 'pat' ? 'pat' : `starter_${st.skinType}`;
+      return tod === 'am' ? `${prof}_am` : `${prof}_pm_${nightType}`;
     }
 
-    function isLipDue() {
-      const d = daysAgo(st.lastLip);
-      return d === null || d >= 3;
+    function getStepsFor(tod, nightType) {
+      const k = stepKey(tod, nightType);
+      return st.custom[k] || getBaseSteps(tod, nightType);
     }
 
-    function isScalpSerumDue() {
-      const d = daysAgo(st.lastScalpSerum);
-      return d === null || d >= 3;
-    }
+    function switchTab(tab) { st.tab = tab; save(); render(); }
 
-    function currentKey() {
-      return st.tod === 'am' ? `${st.preset}_am` : `${st.preset}_pm_${activeNightType()}`;
-    }
-
-    function currentSteps() {
-      const k = currentKey();
-      if (st.custom[k]) return st.custom[k];
-      return st.tod === 'am' ? DATA[st.preset].am : DATA[st.preset].pm[activeNightType()];
-    }
-
-    function switchTab(tab) {
-      st.tab = tab;
-      save();
-      render();
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', st.theme);
+      document.getElementById('metaTheme').setAttribute('content', st.theme === 'light' ? '#F6F2EB' : '#120F0D');
+      document.getElementById('themeBtn').innerHTML = st.theme === 'dark'
+        ? '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
+        : '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
     }
 
     function render() {
-      const d = DATA[st.preset];
+      applyTheme();
       const now = new Date();
       document.getElementById('todayDate').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-      document.getElementById('modeSub').textContent = d.sub;
+      document.getElementById('modeSub').textContent = st.preset === 'pat' ? "Pat's Shelf · Auto-Rotation On" : "Shareable Template · Auto-Rotation On";
 
       const pt = document.getElementById('presetToggle');
-      pt.textContent = d.pill;
+      pt.textContent = st.preset === 'pat' ? 'My Shelf' : 'Share Mode';
       pt.classList.toggle('alt', st.preset === 'starter');
+
+      // Show skin/hair selector only in starter mode
+      document.getElementById('profileBox').style.display = st.preset === 'starter' ? 'flex' : 'none';
+      document.querySelectorAll('#skinTypePills .chip').forEach(c => c.classList.toggle('active', c.dataset.skintype === st.skinType));
+      document.querySelectorAll('#hairTypePills .chip').forEach(c => c.classList.toggle('active', c.dataset.hairtype === st.hairType));
 
       const hc = document.getElementById('helmetChip');
       hc.classList.toggle('on', st.ride);
@@ -880,25 +964,22 @@
       };
       document.getElementById('heroTitle').textContent = titles[st.tab];
 
-      // Status strip
-      const pickShort = rec.type === 'peel' ? 'Peel Due' : (rec.type === 'tranexamic' ? 'Tone · Tranexamic' : 'Retinoid');
+      const pickShort = rec.type === 'peel' ? 'Peel Due' : (rec.type === 'tranexamic' ? 'Tone Night' : 'Retinoid');
       document.getElementById('tonightPickVal').innerHTML = st.lastPmLoggedDate === today
         ? `Done · <em>${st.lastPmLoggedType}</em>`
         : `<em>${pickShort}</em>`;
 
-      const w = d.washes[st.washIdx % d.washes.length];
+      const washes = getWashes();
+      const w = washes[st.washIdx % washes.length];
       document.getElementById('nextWashVal').innerHTML = `<em>${w.num}</em> · ${w.short}`;
 
-      // Nav & views
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === st.tab));
       document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === `view-${st.tab}`));
 
-      // Skin subcontrols
       document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tod === st.tod));
       document.getElementById('nightRow').style.display = st.tod === 'pm' ? 'flex' : 'none';
       document.querySelectorAll('#nightRow .chip').forEach(c => c.classList.toggle('active', c.dataset.night === activeN));
 
-      // Smart PM cue bar
       const pmCue = document.getElementById('pmCueContainer');
       if (st.tod === 'pm') {
         const loggedToday = st.lastPmLoggedDate === today;
@@ -914,9 +995,8 @@
         pmCue.innerHTML = '';
       }
 
-      // Render Skin rows
-      const steps = currentSteps();
-      const ckPrefix = currentKey();
+      const steps = getStepsFor(st.tod, activeN);
+      const ckPrefix = stepKey(st.tod, activeN);
       let doneN = 0;
       const lipDue = isLipDue();
       document.getElementById('skinList').innerHTML = steps.map((s, i) => {
@@ -951,11 +1031,11 @@
       const scalpDue = isScalpSerumDue();
       const dScalp = daysAgo(st.lastScalpSerum);
       document.getElementById('scalpCueContainer').innerHTML = scalpDue
-        ? `<div class="cue-bar"><div><div class="cue-kicker">Dry Scalp Night · 2–3×/wk</div><div class="cue-text">${dScalp === null ? 'Apply <b>Lumina Antiqueda Scalp Serum</b> on a clean, dry scalp tonight.' : `Last applied ${dScalp}d ago — due tonight on clean, dry scalp.`}</div></div><button class="cue-action" onclick="logItem('scalpSerum')">Log Done</button></div>`
+        ? `<div class="cue-bar"><div><div class="cue-kicker">Dry Scalp Night · 2–3×/wk</div><div class="cue-text">${dScalp === null ? 'Apply scalp serum on a clean, dry scalp tonight.' : `Last applied ${dScalp}d ago — due tonight on clean, dry scalp.`}</div></div><button class="cue-action" onclick="logItem('scalpSerum')">Log Done</button></div>`
         : '';
 
-      document.getElementById('washContainer').innerHTML = d.washes.map((ws, idx) => {
-        const active = idx === (st.washIdx % d.washes.length);
+      document.getElementById('washContainer').innerHTML = washes.map((ws, idx) => {
+        const active = idx === (st.washIdx % washes.length);
         return `<div class="wash-block ${active ? '' : 'inactive'}">
           <div class="wash-top">
             <div class="wash-name">${ws.title}</div>
@@ -965,47 +1045,21 @@
         </div>`;
       }).join('');
 
-      document.getElementById('blowoutContainer').innerHTML = d.blowout.map(b =>
+      const blowouts = st.preset === 'pat' ? PAT_DATA.blowout : [
+        { k: "Heat Styling Hold", t: "Root-lift spray at crown · thermo-modelling spray through lengths · dry 80% → style + cool shot → flexible mist." },
+        { k: "Coffee-Stop Volume", t: "Flip your part to the opposite side and lift the crown for 10 seconds as soon as your helmet comes off." }
+      ];
+      document.getElementById('blowoutContainer').innerHTML = blowouts.map(b =>
         `<div class="note-row"><div class="note-kicker">${b.k}</div><div class="note-text">${b.t}</div></div>`
       ).join('');
 
-      // Rotation view (all timers in one sleek place!)
+      // Rotation tab
       const trackers = [
-        {
-          id: 'tone',
-          title: 'Boots Tranexamic Acid',
-          cadence: 'Every 6–7 days (1×/wk)',
-          days: daysAgo(st.lastTone),
-          dueAt: 6
-        },
-        {
-          id: 'peel',
-          title: 'Ordinary AHA 30% + BHA 2% Peel',
-          cadence: 'Every 10–14 days · 5–7 min max',
-          days: daysAgo(st.lastPeel),
-          dueAt: 10
-        },
-        {
-          id: 'lip',
-          title: 'Ordinary PHA 5% Lip Serum',
-          cadence: 'Every 2–3 nights',
-          days: daysAgo(st.lastLip),
-          dueAt: 3
-        },
-        {
-          id: 'scalpSerum',
-          title: 'Lumina Antiqueda Scalp Serum',
-          cadence: '2–3×/wk on clean, dry scalp',
-          days: daysAgo(st.lastScalpSerum),
-          dueAt: 3
-        },
-        {
-          id: 'gloss',
-          title: 'At-Home Espresso Gloss (4/71 + 1.9%)',
-          cadence: 'Every 6–8 weeks · zero lift',
-          days: daysAgo(st.lastGloss),
-          dueAt: 42
-        }
+        { id: 'tone', title: st.preset === 'pat' ? 'Boots Tranexamic Acid' : 'Tone / Pore Active Night', cadence: 'Every 6–7 days (1×/wk)', days: daysAgo(st.lastTone), dueAt: 6 },
+        { id: 'peel', title: st.preset === 'pat' ? 'Ordinary AHA 30% + BHA 2% Peel' : 'Chemical Exfoliant Peel', cadence: 'Every 10–14 days · 5–7 min max', days: daysAgo(st.lastPeel), dueAt: 10, calDays: 12, calTitle: 'Ritual — AHA/BHA Peel Night (5–7 min)' },
+        { id: 'lip', title: st.preset === 'pat' ? 'Ordinary PHA 5% Lip Serum' : 'Exfoliating Lip Serum', cadence: 'Every 2–3 nights', days: daysAgo(st.lastLip), dueAt: 3 },
+        { id: 'scalpSerum', title: st.preset === 'pat' ? 'Lumina Antiqueda Scalp Serum' : 'Dry Scalp Growth Serum', cadence: '2–3×/wk on clean, dry scalp', days: daysAgo(st.lastScalpSerum), dueAt: 3 },
+        { id: 'gloss', title: 'At-Home Espresso Gloss (4/71 + 1.9%)', cadence: 'Every 6–8 weeks · zero lift', days: daysAgo(st.lastGloss), dueAt: 42, calDays: 42, calTitle: 'Ritual — Refresh Espresso Hair Gloss' }
       ];
 
       document.getElementById('rotationTracker').innerHTML = trackers.map(tr => {
@@ -1016,13 +1070,18 @@
           : (tr.days === 0 ? `${tr.cadence} · Logged today` : `${tr.cadence} · Last used ${tr.days}d ago`);
         const btnText = doneToday ? 'Done Today' : (due ? 'Due · Log' : `In ${tr.dueAt - tr.days}d · Log`);
         const cls = doneToday ? 'done' : (due ? 'due' : '');
+        const calHtml = tr.calDays ? `<button class="cal-btn" onclick="downloadIcs('${tr.calTitle}', ${tr.calDays})" title="Add reminder to Apple Calendar">+ Cal</button>` : '';
         return `<div class="rot-row">
           <div><div class="rot-title">${tr.title}</div><div class="rot-meta">${sub}</div></div>
-          <button class="rot-status ${cls}" onclick="logItem('${tr.id}')">${btnText}</button>
+          <div class="rot-btns">${calHtml}<button class="rot-status ${cls}" onclick="logItem('${tr.id}')">${btnText}</button></div>
         </div>`;
       }).join('');
 
-      document.getElementById('upgradeList').innerHTML = d.upgrades.map(u =>
+      const upgrades = st.preset === 'pat' ? PAT_DATA.upgrades : [
+        { k: "After 6–8 Weeks", t: "Step up gently to a stronger retinal/retinoid once your skin barrier handles 4–5 nights/wk with zero flaking." },
+        { k: "Every 6–8 Weeks", t: "Refresh an acidic demi-permanent hair gloss to seal porosity and keep colour rich without root lift." }
+      ];
+      document.getElementById('upgradeList').innerHTML = upgrades.map(u =>
         `<div class="note-row"><div class="note-kicker">${u.k}</div><div class="note-text">${u.t}</div></div>`
       ).join('');
     }
@@ -1038,12 +1097,10 @@
       if (n === 'peel') st.lastPeel = today;
       if (n === 'tranexamic') st.lastTone = today;
       if (n === 'retinoid' && isLipDue()) st.lastLip = today;
-      // Mark all steps in current PM list checked
-      const steps = currentSteps();
-      const prefix = currentKey();
+      const steps = getStepsFor('pm', n);
+      const prefix = stepKey('pm', n);
       steps.forEach((_, i) => { st.checks[`${prefix}_${i}`] = true; });
-      save();
-      render();
+      save(); render();
     }
 
     function logItem(id) {
@@ -1052,24 +1109,23 @@
       if (id === 'lip') st.lastLip = today;
       if (id === 'scalpSerum') st.lastScalpSerum = today;
       if (id === 'gloss') st.lastGloss = today;
-      save();
-      render();
+      save(); render();
     }
 
     function resetCurrentSkin() {
-      const p = currentKey() + '_';
+      const p = stepKey(st.tod, activeNightType()) + '_';
       Object.keys(st.checks).forEach(k => { if (k.startsWith(p)) delete st.checks[k]; });
       save(); render();
     }
 
     function advanceWash() {
-      st.washIdx = (st.washIdx + 1) % DATA[st.preset].washes.length;
+      st.washIdx = (st.washIdx + 1) % getWashes().length;
       st.lastWash = today;
       save(); render();
     }
 
     function openEditor() {
-      const steps = currentSteps();
+      const steps = getStepsFor(st.tod, activeNightType());
       document.getElementById('editorHeading').textContent = st.tod === 'am' ? 'Morning Steps' : `Evening · ${activeNightType()}`;
       document.getElementById('editorArea').value = steps.map(s => `${s.name} | ${s.note || ''}`).join('\n');
       document.getElementById('editor').showModal();
@@ -1077,18 +1133,164 @@
     function closeEditor() { document.getElementById('editor').close(); }
     function saveEditor() {
       const lines = document.getElementById('editorArea').value.split('\n').map(l => l.trim()).filter(Boolean);
-      st.custom[currentKey()] = lines.map(l => {
+      st.custom[stepKey(st.tod, activeNightType())] = lines.map(l => {
         const [name, ...rest] = l.split('|');
         return { name: name.trim(), note: rest.join('|').trim() };
       });
       save(); closeEditor(); render();
     }
 
+    // 1-Tap Apple Calendar .ics reminder
+    function downloadIcs(title, daysFromNow) {
+      const dt = new Date();
+      dt.setDate(dt.getDate() + daysFromNow);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//PAT.RS660//Ritual//EN',
+        'BEGIN:VEVENT',
+        `DTSTART:${y}${m}${d}T200000`,
+        `DTEND:${y}${m}${d}T202000`,
+        `SUMMARY:${title}`,
+        'DESCRIPTION:Open https://patrs660.github.io/ritual/ for exact timing and steps.',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ritual-reminder.ics';
+      a.click();
+    }
+
+    // 1-Tap 9:16 Editorial Story Card PNG Exporter
+    async function exportStoryCard() {
+      const btn = document.getElementById('storyBtn');
+      const orig = btn.innerHTML;
+      btn.textContent = 'Rendering…';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1920;
+      const ctx = canvas.getContext('2d');
+
+      const light = st.theme === 'light';
+      const bg = light ? '#F6F2EB' : '#120F0D';
+      const ink = light ? '#1D1714' : '#F6F1EB';
+      const muted = light ? '#6E6258' : '#9E948A';
+      const dim = light ? '#9A8F84' : '#6C635B';
+      const accent = light ? '#9A7638' : '#E5CFA0';
+      const line = light ? 'rgba(29,23,20,0.12)' : 'rgba(246,241,235,0.12)';
+
+      // Background + subtle ambient glow
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1920);
+      const grad = ctx.createRadialGradient(540, 120, 10, 540, 220, 760);
+      grad.addColorStop(0, light ? 'rgba(196,168,120,0.16)' : 'rgba(229,207,160,0.12)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      const pad = 92;
+      const drawRule = (y) => {
+        ctx.strokeStyle = line;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad, y);
+        ctx.lineTo(1080 - pad, y);
+        ctx.stroke();
+      };
+
+      // Top Eyebrow & Title
+      ctx.fillStyle = accent;
+      ctx.font = '500 22px Inter, -apple-system, sans-serif';
+      ctx.fillText('M Y   D A I L Y   R I T U A L', pad, 178);
+
+      ctx.fillStyle = ink;
+      ctx.font = 'italic 400 94px "Cormorant Garamond", Didot, Georgia, serif';
+      ctx.fillText('Skin & Hair', pad - 2, 274);
+
+      ctx.fillStyle = muted;
+      ctx.font = '300 26px Inter, -apple-system, sans-serif';
+      const subLabel = st.preset === 'pat'
+        ? 'London · Helmet-Proof Edition'
+        : `${st.skinType.charAt(0).toUpperCase() + st.skinType.slice(1)} Skin · ${st.hairType.charAt(0).toUpperCase() + st.hairType.slice(1)} Hair`;
+      ctx.fillText(subLabel, pad, 326);
+
+      const amSteps = getStepsFor('am', 'retinoid').slice(0, 4);
+      const pmSteps = getStepsFor('pm', 'retinoid').slice(0, 5);
+      const washes = getWashes();
+
+      const drawSection = (heading, tag, items, startY, rowH) => {
+        let y = startY;
+        ctx.fillStyle = accent;
+        ctx.font = '600 22px Inter, -apple-system, sans-serif';
+        ctx.fillText(heading, pad, y);
+        ctx.fillStyle = dim;
+        ctx.font = '400 20px Inter, -apple-system, sans-serif';
+        const tw = ctx.measureText(tag).width;
+        ctx.fillText(tag, 1080 - pad - tw, y);
+        y += 26;
+        drawRule(y);
+
+        items.forEach((it, idx) => {
+          const midY = y + rowH * 0.62;
+          ctx.fillStyle = accent;
+          ctx.font = 'italic 400 34px "Cormorant Garamond", Didot, Georgia, serif';
+          ctx.fillText(String(idx + 1).padStart(2, '0'), pad, midY);
+
+          ctx.fillStyle = ink;
+          ctx.font = '500 30px Inter, -apple-system, sans-serif';
+          const titleStr = it.name.length > 34 ? it.name.slice(0, 33) + '…' : it.name;
+          ctx.fillText(titleStr, pad + 62, midY - 2);
+
+          y += rowH;
+          drawRule(y);
+        });
+        return y;
+      };
+
+      let y = 415;
+      y = drawSection('M O R N I N G', '02 MIN', amSteps, y, 88);
+      y = drawSection('E V E N I N G', 'ROTATE ACTIVES', pmSteps, y + 64, 88);
+      y = drawSection('3 - W A S H   H A I R   C Y C L E', 'WEEKLY', washes.map(w => ({ name: w.title.replace(/^\d+\s*·\s*/, '') + ' — ' + w.freq })), y + 64, 84);
+
+      // Footer Colophon
+      ctx.fillStyle = dim;
+      ctx.font = '500 21px Inter, -apple-system, sans-serif';
+      ctx.fillText('PATRS660.GITHUB.IO/RITUAL', pad, 1815);
+      ctx.fillStyle = accent;
+      const handle = 'RITUAL BY @PAT.RS660';
+      const hw = ctx.measureText(handle).width;
+      ctx.fillText(handle, 1080 - pad - hw, 1815);
+
+      canvas.toBlob(async (blob) => {
+        try {
+          const file = new File([blob], 'my-daily-ritual.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: 'My Daily Ritual' });
+          } else {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'my-daily-ritual.png';
+            a.click();
+          }
+        } catch {}
+        btn.innerHTML = orig;
+      }, 'image/png');
+    }
+
     document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => { st.tod = b.dataset.tod; save(); render(); }));
     document.querySelectorAll('#nightRow .chip').forEach(c => c.addEventListener('click', () => { st.night = c.dataset.night; save(); render(); }));
+    document.querySelectorAll('#skinTypePills .chip').forEach(c => c.addEventListener('click', () => { st.skinType = c.dataset.skintype; save(); render(); }));
+    document.querySelectorAll('#hairTypePills .chip').forEach(c => c.addEventListener('click', () => { st.hairType = c.dataset.hairtype; save(); render(); }));
     document.getElementById('helmetChip').addEventListener('click', () => { st.ride = !st.ride; save(); render(); });
     document.getElementById('presetToggle').addEventListener('click', () => { st.preset = st.preset === 'pat' ? 'starter' : 'pat'; save(); render(); });
+    document.getElementById('themeBtn').addEventListener('click', () => { st.theme = st.theme === 'dark' ? 'light' : 'dark'; save(); render(); });
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     render();
