@@ -432,6 +432,33 @@
     }
     .share-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.7; }
 
+    .ai-strip {
+      margin-top: 26px;
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ai-step-kicker {
+      font-size: 9.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 14px 0 6px;
+      font-weight: 600;
+    }
+
+    .ai-msg {
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 16px;
+      color: var(--sage);
+    }
+    .ai-msg.err { color: #D98B82; }
+
     .colophon {
       margin-top: 20px;
       display: flex; justify-content: space-between; align-items: center;
@@ -549,7 +576,8 @@
 
       <div class="actions">
         <button class="text-btn" onclick="resetCurrentSkin()">Reset Checks</button>
-        <button class="text-btn" onclick="openEditor()">Customise Steps</button>
+        <button class="text-btn" onclick="openAiModal()">AI Shelf Setup</button>
+        <button class="text-btn" onclick="openEditor()">Edit Steps</button>
       </div>
     </section>
 
@@ -637,7 +665,18 @@
       </div>
     </section>
 
-    <div class="share-strip">
+    <div class="ai-strip">
+      <div>
+        <div class="share-title">AI Shelf Setup</div>
+        <div class="share-sub">Snap your bathroom shelf · auto-fill in 60 sec</div>
+      </div>
+      <button class="share-btn" onclick="openAiModal()">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>
+        Auto-Fill
+      </button>
+    </div>
+
+    <div class="share-strip" style="margin-top: 0;">
       <div>
         <div class="share-title">Save Story Card</div>
         <div class="share-sub">9:16 editorial card of your current routine</div>
@@ -653,6 +692,27 @@
       <span><b>@pat.rs660</b></span>
     </footer>
   </div>
+
+  <dialog id="aiModal">
+    <h3>AI Shelf Setup</h3>
+    <p>Build your routine from products you already own in 60 seconds — works with ChatGPT, Gemini, or Claude.</p>
+
+    <div class="ai-step-kicker">01 · Copy Prompt &amp; Snap Your Shelf</div>
+    <p style="margin-bottom: 10px;">Tap below, then paste the prompt alongside 1–3 clear photos of your skincare &amp; hair products in your favourite AI chat.</p>
+    <button class="cta-btn subtle" id="copyPromptBtn" style="margin-top: 0;" onclick="copyAiPrompt()">Copy AI Shelf Prompt</button>
+
+    <div class="ai-step-kicker">02 · Paste AI's Reply Here</div>
+    <textarea id="aiPasteArea" rows="5" placeholder="Paste the JSON block (or entire AI reply) here…"></textarea>
+    <div class="ai-msg" id="aiStatus"></div>
+
+    <div class="modal-actions">
+      <button class="outline-btn" onclick="closeAiModal()">Close</button>
+      <button class="cta-btn" onclick="importAiShelf()">Load My Shelf</button>
+    </div>
+    <div class="actions" style="margin-top: 10px; justify-content: center;">
+      <button class="text-btn" id="clearAiBtn" style="display:none;" onclick="clearAiShelf()">Clear Imported Shelf</button>
+    </div>
+  </dialog>
 
   <dialog id="editor">
     <h3 id="editorHeading">Customise Ritual</h3>
@@ -863,7 +923,8 @@
         lastPmLoggedType: null,
         date: today,
         checks: {},
-        custom: {}
+        custom: {},
+        aiShelf: null
       };
       try {
         const raw = localStorage.getItem(KEY) || localStorage.getItem('pat_ritual_v3_state') || '{}';
@@ -883,10 +944,15 @@
     }
 
     function getWashes() {
+      if (st.aiShelf && st.aiShelf.washes && st.aiShelf.washes.length) return st.aiShelf.washes;
       return st.preset === 'pat' ? PAT_DATA.washes : STARTER_HAIR[st.hairType];
     }
 
     function getBaseSteps(tod, nightType) {
+      if (st.aiShelf) {
+        if (tod === 'am' && st.aiShelf.am && st.aiShelf.am.length) return st.aiShelf.am;
+        if (tod === 'pm' && st.aiShelf.pm && st.aiShelf.pm[nightType] && st.aiShelf.pm[nightType].length) return st.aiShelf.pm[nightType];
+      }
       if (st.preset === 'pat') {
         return tod === 'am' ? PAT_DATA.am : PAT_DATA.pm[nightType];
       }
@@ -937,14 +1003,16 @@
       applyTheme();
       const now = new Date();
       document.getElementById('todayDate').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-      document.getElementById('modeSub').textContent = st.preset === 'pat' ? "Pat's Shelf · Auto-Rotation On" : "Shareable Template · Auto-Rotation On";
+      document.getElementById('modeSub').textContent = st.aiShelf
+        ? `${st.aiShelf.label || 'Custom AI Shelf'} · Auto-Rotation On`
+        : (st.preset === 'pat' ? "Pat's Shelf · Auto-Rotation On" : "Shareable Template · Auto-Rotation On");
 
       const pt = document.getElementById('presetToggle');
-      pt.textContent = st.preset === 'pat' ? 'My Shelf' : 'Share Mode';
-      pt.classList.toggle('alt', st.preset === 'starter');
+      pt.textContent = st.aiShelf ? 'AI Shelf' : (st.preset === 'pat' ? 'My Shelf' : 'Share Mode');
+      pt.classList.toggle('alt', st.preset === 'starter' || !!st.aiShelf);
 
-      // Show skin/hair selector only in starter mode
-      document.getElementById('profileBox').style.display = st.preset === 'starter' ? 'flex' : 'none';
+      // Show skin/hair selector only in starter mode (when no custom AI shelf loaded)
+      document.getElementById('profileBox').style.display = (st.preset === 'starter' && !st.aiShelf) ? 'flex' : 'none';
       document.querySelectorAll('#skinTypePills .chip').forEach(c => c.classList.toggle('active', c.dataset.skintype === st.skinType));
       document.querySelectorAll('#hairTypePills .chip').forEach(c => c.classList.toggle('active', c.dataset.hairtype === st.hairType));
 
@@ -1045,10 +1113,12 @@
         </div>`;
       }).join('');
 
-      const blowouts = st.preset === 'pat' ? PAT_DATA.blowout : [
-        { k: "Heat Styling Hold", t: "Root-lift spray at crown · thermo-modelling spray through lengths · dry 80% → style + cool shot → flexible mist." },
-        { k: "Coffee-Stop Volume", t: "Flip your part to the opposite side and lift the crown for 10 seconds as soon as your helmet comes off." }
-      ];
+      const blowouts = (st.aiShelf && st.aiShelf.blowout && st.aiShelf.blowout.length)
+        ? st.aiShelf.blowout
+        : (st.preset === 'pat' ? PAT_DATA.blowout : [
+            { k: "Heat Styling Hold", t: "Root-lift spray at crown · thermo-modelling spray through lengths · dry 80% → style + cool shot → flexible mist." },
+            { k: "Coffee-Stop Volume", t: "Flip your part to the opposite side and lift the crown for 10 seconds as soon as your helmet comes off." }
+          ]);
       document.getElementById('blowoutContainer').innerHTML = blowouts.map(b =>
         `<div class="note-row"><div class="note-kicker">${b.k}</div><div class="note-text">${b.t}</div></div>`
       ).join('');
@@ -1077,10 +1147,12 @@
         </div>`;
       }).join('');
 
-      const upgrades = st.preset === 'pat' ? PAT_DATA.upgrades : [
-        { k: "After 6–8 Weeks", t: "Step up gently to a stronger retinal/retinoid once your skin barrier handles 4–5 nights/wk with zero flaking." },
-        { k: "Every 6–8 Weeks", t: "Refresh an acidic demi-permanent hair gloss to seal porosity and keep colour rich without root lift." }
-      ];
+      const upgrades = (st.aiShelf && st.aiShelf.upgrades && st.aiShelf.upgrades.length)
+        ? st.aiShelf.upgrades
+        : (st.preset === 'pat' ? PAT_DATA.upgrades : [
+            { k: "After 6–8 Weeks", t: "Step up gently to a stronger retinal/retinoid once your skin barrier handles 4–5 nights/wk with zero flaking." },
+            { k: "Every 6–8 Weeks", t: "Refresh an acidic demi-permanent hair gloss to seal porosity and keep colour rich without root lift." }
+          ]);
       document.getElementById('upgradeList').innerHTML = upgrades.map(u =>
         `<div class="note-row"><div class="note-kicker">${u.k}</div><div class="note-text">${u.t}</div></div>`
       ).join('');
@@ -1215,9 +1287,11 @@
 
       ctx.fillStyle = muted;
       ctx.font = '300 26px Inter, -apple-system, sans-serif';
-      const subLabel = st.preset === 'pat'
-        ? 'London · Helmet-Proof Edition'
-        : `${st.skinType.charAt(0).toUpperCase() + st.skinType.slice(1)} Skin · ${st.hairType.charAt(0).toUpperCase() + st.hairType.slice(1)} Hair`;
+      const subLabel = st.aiShelf
+        ? `${st.aiShelf.label || 'My Custom Shelf'} · Curated by AI`
+        : (st.preset === 'pat'
+          ? 'London · Helmet-Proof Edition'
+          : `${st.skinType.charAt(0).toUpperCase() + st.skinType.slice(1)} Skin · ${st.hairType.charAt(0).toUpperCase() + st.hairType.slice(1)} Hair`);
       ctx.fillText(subLabel, pad, 326);
 
       const amSteps = getStepsFor('am', 'retinoid').slice(0, 4);
@@ -1283,13 +1357,183 @@
       }, 'image/png');
     }
 
+    // AI Shelf Setup — Copy Prompt & Forgiving JSON Importer
+    const AI_SHELF_PROMPT = `Act as a dermatologist and hairdresser. Look closely at the photo(s) of my bathroom shelf and build a minimalist, evidence-based routine using ONLY products I already own (flag any harsh physical scrubs or over-stripping actives to repurpose for body instead of face, remind me to check SPF expiry dates, and note that persistent medical skin concerns belong with an in-person dermatologist).
+
+Return ONLY a valid JSON code block (no extra commentary needed) matching this exact schema so I can paste it straight into https://patrs660.github.io/ritual/:
+
+\`\`\`json
+{
+  "label": "My Shelf",
+  "am": [
+    { "name": "Product or step", "note": "Short 5–10 word usage cue" }
+  ],
+  "pm": {
+    "retinoid": [
+      { "name": "Step 1", "note": "Core 4–5 nights/wk routine" }
+    ],
+    "tranexamic": [
+      { "name": "Step 1", "note": "1×/wk gentle tone/pore night" }
+    ],
+    "peel": [
+      { "name": "Step 1", "note": "Every 10–14 days exfoliation night (no retinoid)" }
+    ]
+  },
+  "washes": [
+    {
+      "num": "01",
+      "short": "Scalp Reset",
+      "title": "01 · Scalp Reset",
+      "freq": "Once weekly",
+      "steps": [
+        "<b>Shampoo:</b> Product from my shelf",
+        "<b>Mask/Cond:</b> Product from my shelf (ends only)"
+      ]
+    },
+    {
+      "num": "02",
+      "short": "Strength",
+      "title": "02 · Strength & Care",
+      "freq": "Mid-week",
+      "steps": ["<b>Shampoo:</b> ...", "<b>Condition:</b> ..."]
+    },
+    {
+      "num": "03",
+      "short": "Light Wash",
+      "title": "03 · Everyday / Post-Workout",
+      "freq": "As needed",
+      "steps": ["<b>Shampoo:</b> ...", "<b>Finish:</b> ..."]
+    }
+  ],
+  "blowout": [
+    { "k": "Styling & Heat", "t": "How to layer my existing styling products" },
+    { "k": "Repurpose / Keep Off Face", "t": "Any harsh products from my shelf to move to body" }
+  ],
+  "upgrades": [
+    { "k": "Only When Current Bottles Run Out", "t": "1–2 highest-ROI upgrades to consider later" }
+  ]
+}
+\`\`\``;
+
+    function openAiModal() {
+      document.getElementById('aiStatus').textContent = '';
+      document.getElementById('aiStatus').className = 'ai-msg';
+      document.getElementById('clearAiBtn').style.display = st.aiShelf ? 'inline-block' : 'none';
+      document.getElementById('aiModal').showModal();
+    }
+
+    function closeAiModal() {
+      document.getElementById('aiModal').close();
+    }
+
+    async function copyAiPrompt() {
+      const btn = document.getElementById('copyPromptBtn');
+      try {
+        await navigator.clipboard.writeText(AI_SHELF_PROMPT);
+        btn.textContent = 'Copied Prompt ✓ — Paste With Your Shelf Photo';
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = AI_SHELF_PROMPT;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        btn.textContent = 'Copied Prompt ✓ — Paste With Your Shelf Photo';
+      }
+      setTimeout(() => { btn.textContent = 'Copy AI Shelf Prompt'; }, 2800);
+    }
+
+    function extractJsonBlock(raw) {
+      if (!raw) throw new Error('Paste the AI response first.');
+      const trimmed = raw.trim();
+      const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      const candidate = fenced ? fenced[1].trim() : trimmed;
+      const firstBrace = candidate.indexOf('{');
+      const lastBrace = candidate.lastIndexOf('}');
+      if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+        throw new Error('Could not find a JSON block in the pasted text.');
+      }
+      return JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
+    }
+
+    function escHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function escBold(str) {
+      return escHtml(str).replace(/&lt;b&gt;/gi, '<b>').replace(/&lt;\/b&gt;/gi, '</b>');
+    }
+
+    function sanitizeSteps(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr
+        .filter(x => x && typeof x.name === 'string' && x.name.trim())
+        .map(x => ({
+          name: escHtml(x.name.trim()),
+          note: typeof x.note === 'string' ? escHtml(x.note.trim()) : '',
+          ...(x.rideName ? { rideName: escHtml(String(x.rideName).trim()) } : {}),
+          ...(x.rideNote ? { rideNote: escHtml(String(x.rideNote).trim()) } : {}),
+          ...(x.lipFlag ? { lipFlag: true } : {})
+        }));
+    }
+
+    function importAiShelf() {
+      const status = document.getElementById('aiStatus');
+      try {
+        const parsed = extractJsonBlock(document.getElementById('aiPasteArea').value);
+        const shelf = {
+          label: typeof parsed.label === 'string' && parsed.label.trim() ? escHtml(parsed.label.trim()) : 'My Shelf',
+          am: sanitizeSteps(parsed.am),
+          pm: {
+            retinoid: sanitizeSteps(parsed.pm && parsed.pm.retinoid),
+            tranexamic: sanitizeSteps(parsed.pm && parsed.pm.tranexamic),
+            peel: sanitizeSteps(parsed.pm && parsed.pm.peel)
+          },
+          washes: Array.isArray(parsed.washes) ? parsed.washes.filter(w => w && w.title && Array.isArray(w.steps)).map((w, i) => ({
+            num: escHtml(String(w.num || String(i + 1).padStart(2, '0'))),
+            short: escHtml(String(w.short || w.title).slice(0, 18)),
+            title: escHtml(String(w.title)),
+            freq: escHtml(String(w.freq || 'Weekly')),
+            steps: w.steps.map(s => escBold(s))
+          })) : [],
+          blowout: Array.isArray(parsed.blowout) ? parsed.blowout.filter(b => b && b.k && b.t).map(b => ({ k: escHtml(b.k), t: escBold(b.t) })) : [],
+          upgrades: Array.isArray(parsed.upgrades) ? parsed.upgrades.filter(u => u && u.k && u.t).map(u => ({ k: escHtml(u.k), t: escBold(u.t) })) : []
+        };
+        if (!shelf.am.length && !shelf.pm.retinoid.length && !shelf.washes.length) {
+          throw new Error('The JSON did not contain valid AM, PM, or Hair steps.');
+        }
+        st.aiShelf = shelf;
+        st.checks = {};
+        save();
+        render();
+        status.className = 'ai-msg';
+        status.textContent = 'Loaded! Your AM, PM & Hair rotation are now live.';
+        document.getElementById('clearAiBtn').style.display = 'inline-block';
+        setTimeout(() => closeAiModal(), 900);
+      } catch (err) {
+        status.className = 'ai-msg err';
+        status.textContent = err.message || 'Could not read that reply — ask AI for JSON only.';
+      }
+    }
+
+    function clearAiShelf() {
+      st.aiShelf = null;
+      st.checks = {};
+      save();
+      render();
+      closeAiModal();
+    }
+
     document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => { st.tod = b.dataset.tod; save(); render(); }));
     document.querySelectorAll('#nightRow .chip').forEach(c => c.addEventListener('click', () => { st.night = c.dataset.night; save(); render(); }));
     document.querySelectorAll('#skinTypePills .chip').forEach(c => c.addEventListener('click', () => { st.skinType = c.dataset.skintype; save(); render(); }));
     document.querySelectorAll('#hairTypePills .chip').forEach(c => c.addEventListener('click', () => { st.hairType = c.dataset.hairtype; save(); render(); }));
     document.getElementById('helmetChip').addEventListener('click', () => { st.ride = !st.ride; save(); render(); });
-    document.getElementById('presetToggle').addEventListener('click', () => { st.preset = st.preset === 'pat' ? 'starter' : 'pat'; save(); render(); });
+    document.getElementById('presetToggle').addEventListener('click', () => {
+      if (st.aiShelf) { openAiModal(); return; }
+      st.preset = st.preset === 'pat' ? 'starter' : 'pat';
+      save(); render();
+    });
     document.getElementById('themeBtn').addEventListener('click', () => { st.theme = st.theme === 'dark' ? 'light' : 'dark'; save(); render(); });
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
