@@ -1,0 +1,18 @@
+{
+  "name": "Ritual — Glow & Hair by @pat.rs660",
+  "short_name": "Ritual",
+  "description": "Minimalist AM/PM skincare, 3-wash hair rotation & helmet-proof rider routine by @pat.rs660.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#120F0D",
+  "theme_color": "#120F0D",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
