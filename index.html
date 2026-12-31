@@ -16,9 +16,7 @@
   <style>
     :root {
       --bg: #120F0D;
-      --bg-glow: #221B16;
       --surface: rgba(255, 250, 245, 0.035);
-      --surface-hover: rgba(255, 250, 245, 0.06);
       --line: rgba(245, 236, 224, 0.10);
       --line-strong: rgba(229, 207, 160, 0.34);
       --ivory: #F6F1EB;
@@ -56,7 +54,6 @@
       margin: 0 auto;
     }
 
-    /* Top utility bar */
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -91,10 +88,7 @@
       background: var(--champagne-soft);
     }
 
-    /* Hero title */
-    .hero {
-      margin-bottom: 22px;
-    }
+    .hero { margin-bottom: 20px; }
 
     .hero h1 {
       margin: 0;
@@ -117,16 +111,25 @@
       font-weight: 300;
     }
 
-    /* Sleek inline status strip */
+    /* Sleek inline rotation strip */
     .status-strip {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
-      gap: 14px;
+      gap: 12px;
       align-items: center;
       padding: 14px 0;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
       margin-bottom: 22px;
+    }
+
+    .metric-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
     }
 
     .metric-label {
@@ -175,9 +178,9 @@
     /* Editorial underline navigation */
     .nav {
       display: flex;
-      gap: 26px;
+      justify-content: space-between;
       border-bottom: 1px solid var(--line);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .nav-btn {
@@ -186,7 +189,7 @@
       border: none;
       padding: 0 0 12px 0;
       font-family: var(--sans);
-      font-size: 12px;
+      font-size: 11.5px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--dim);
@@ -194,17 +197,11 @@
       font-weight: 500;
       transition: color 0.2s;
     }
-
-    .nav-btn.active {
-      color: var(--ivory);
-    }
-
+    .nav-btn.active { color: var(--ivory); }
     .nav-btn.active::after {
       content: "";
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: -1px;
+      left: 0; right: 0; bottom: -1px;
       height: 1.5px;
       background: var(--champagne);
     }
@@ -213,60 +210,76 @@
     .view.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Sub-switch (AM / PM or Night Rotation) */
+    /* Auto-suggested banner (quiet luxury) */
+    .cue-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1px solid var(--line-strong);
+      background: var(--champagne-soft);
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .cue-kicker {
+      font-size: 9.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--champagne);
+      margin-bottom: 2px;
+      font-weight: 600;
+    }
+    .cue-text {
+      font-size: 12.5px;
+      color: var(--ivory);
+      font-weight: 350;
+      line-height: 1.35;
+    }
+    .cue-action {
+      background: none;
+      border: 1px solid var(--line-strong);
+      color: var(--champagne);
+      font-family: var(--sans);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Sub-switch */
     .sub-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       gap: 10px;
     }
 
-    .seg {
-      display: inline-flex;
-      gap: 16px;
-    }
-
+    .seg { display: inline-flex; gap: 18px; }
     .seg-btn {
-      background: none;
-      border: none;
-      padding: 0;
-      font-family: var(--serif);
-      font-size: 23px;
-      font-style: italic;
-      color: var(--dim);
-      cursor: pointer;
-      transition: color 0.2s;
+      background: none; border: none; padding: 0;
+      font-family: var(--serif); font-size: 24px; font-style: italic;
+      color: var(--dim); cursor: pointer; transition: color 0.2s;
     }
     .seg-btn.active { color: var(--ivory); }
 
     .progress-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.08em;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px; color: var(--muted); letter-spacing: 0.08em;
     }
-
     .progress-track {
-      width: 52px;
-      height: 2px;
-      background: var(--line);
-      border-radius: 2px;
-      overflow: hidden;
+      width: 52px; height: 2px; background: var(--line);
+      border-radius: 2px; overflow: hidden;
     }
-    .progress-fill {
-      height: 100%;
-      background: var(--champagne);
-      transition: width 0.25s ease;
-    }
+    .progress-fill { height: 100%; background: var(--champagne); transition: width 0.25s ease; }
 
     .night-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
+      display: flex; gap: 7px; margin-bottom: 16px; flex-wrap: wrap;
     }
 
     .chip {
@@ -275,7 +288,7 @@
       color: var(--muted);
       font-family: var(--sans);
       font-size: 11px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s;
@@ -286,25 +299,20 @@
       background: var(--champagne-soft);
     }
 
-    /* Editorial numbered ritual rows (NO boxy cards!) */
-    .ritual-list {
-      border-top: 1px solid var(--line);
-    }
+    /* Editorial numbered ritual rows */
+    .ritual-list { border-top: 1px solid var(--line); }
 
     .ritual-row {
       display: grid;
       grid-template-columns: 26px 1fr 22px;
       gap: 14px;
       align-items: start;
-      padding: 16px 2px;
+      padding: 15px 2px;
       border-bottom: 1px solid var(--line);
       cursor: pointer;
       transition: opacity 0.2s ease;
     }
-
-    .ritual-row.done {
-      opacity: 0.42;
-    }
+    .ritual-row.done { opacity: 0.42; }
 
     .step-num {
       font-family: var(--serif);
@@ -319,7 +327,15 @@
       font-weight: 450;
       color: var(--ivory);
       line-height: 1.3;
-      letter-spacing: -0.005em;
+    }
+    .step-pill {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--champagne);
+      vertical-align: middle;
     }
     .ritual-row.done .step-title { text-decoration: line-through; text-decoration-color: var(--muted); }
 
@@ -332,215 +348,133 @@
     }
 
     .radio {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
+      width: 20px; height: 20px; border-radius: 50%;
       border: 1px solid rgba(245, 236, 224, 0.28);
-      display: grid;
-      place-items: center;
-      margin-top: 2px;
+      display: grid; place-items: center; margin-top: 2px;
       transition: all 0.2s ease;
     }
     .radio svg {
-      width: 11px;
-      height: 11px;
-      stroke: #120F0D;
-      fill: none;
-      stroke-width: 2.2;
-      opacity: 0;
-      transition: opacity 0.15s;
+      width: 11px; height: 11px; stroke: #120F0D; fill: none;
+      stroke-width: 2.2; opacity: 0; transition: opacity 0.15s;
     }
-    .ritual-row.done .radio {
-      background: var(--champagne);
-      border-color: var(--champagne);
-    }
+    .ritual-row.done .radio { background: var(--champagne); border-color: var(--champagne); }
     .ritual-row.done .radio svg { opacity: 1; }
 
-    /* Subtle action footer */
     .actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 18px;
-      gap: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 16px; gap: 10px;
     }
 
     .text-btn {
-      background: none;
-      border: none;
-      padding: 6px 0;
-      font-family: var(--sans);
-      font-size: 11px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      cursor: pointer;
+      background: none; border: none; padding: 6px 0;
+      font-family: var(--sans); font-size: 10.5px; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--muted); cursor: pointer;
     }
     .text-btn:hover { color: var(--champagne); }
 
     .cta-btn {
-      width: 100%;
-      margin-top: 18px;
-      background: var(--ivory);
-      color: #120F0D;
-      border: none;
-      border-radius: 999px;
-      padding: 13px 18px;
-      font-family: var(--sans);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      cursor: pointer;
+      width: 100%; margin-top: 18px;
+      background: var(--ivory); color: #120F0D;
+      border: none; border-radius: 999px; padding: 13px 18px;
+      font-family: var(--sans); font-size: 11.5px; font-weight: 600;
+      letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
       transition: opacity 0.18s;
+    }
+    .cta-btn.subtle {
+      background: transparent;
+      color: var(--champagne);
+      border: 1px solid var(--line-strong);
+      margin-top: 10px;
     }
     .cta-btn:active { opacity: 0.85; }
 
-    /* Hair wash cycle */
-    .wash-block {
-      padding: 18px 0;
-      border-bottom: 1px solid var(--line);
-      transition: opacity 0.2s;
-    }
-    .wash-block:first-child { border-top: 1px solid var(--line); }
-    .wash-block.inactive { opacity: 0.52; }
-
-    .wash-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 8px;
-    }
-
-    .wash-name {
-      font-family: var(--serif);
-      font-size: 23px;
-      font-style: italic;
-      font-weight: 400;
-      color: var(--ivory);
-    }
-
-    .wash-tag {
-      font-size: 9.5px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--champagne);
-    }
-
-    .wash-lines {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .wash-lines li {
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 300;
-      line-height: 1.45;
-    }
-    .wash-lines li b {
-      color: var(--ivory);
-      font-weight: 500;
-    }
-
-    /* Editorial notes / gloss / moto */
-    .section-heading {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: 25px;
-      font-weight: 400;
-      margin: 26px 0 12px;
-      color: var(--ivory);
-    }
-    .section-heading.first { margin-top: 0; }
-
-    .note-row {
-      padding: 14px 0;
-      border-bottom: 1px solid var(--line);
-    }
-    .note-row:first-of-type { border-top: 1px solid var(--line); }
-
-    .note-kicker {
-      font-size: 10px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--champagne);
-      margin-bottom: 5px;
-      font-weight: 500;
-    }
-
-    .note-text {
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: var(--muted);
-      font-weight: 300;
-    }
-    .note-text b { color: var(--ivory); font-weight: 500; }
-
-    .colophon {
-      margin-top: 38px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
+    /* Rotation tracker table */
+    .rot-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 10.5px;
-      color: var(--dim);
-      letter-spacing: 0.08em;
+      gap: 12px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .rot-row:first-of-type { border-top: 1px solid var(--line); }
+    .rot-title { font-size: 14px; font-weight: 450; color: var(--ivory); }
+    .rot-meta { font-size: 12px; color: var(--muted); font-weight: 300; margin-top: 3px; }
+    .rot-status {
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .rot-status.due {
+      border-color: var(--champagne);
+      color: var(--champagne);
+      background: var(--champagne-soft);
+    }
+    .rot-status.done {
+      border-color: rgba(164, 194, 168, 0.35);
+      color: var(--sage);
+    }
+
+    /* Hair wash cycle */
+    .wash-block { padding: 17px 0; border-bottom: 1px solid var(--line); transition: opacity 0.2s; }
+    .wash-block:first-child { border-top: 1px solid var(--line); }
+    .wash-block.inactive { opacity: 0.48; }
+    .wash-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .wash-name { font-family: var(--serif); font-size: 23px; font-style: italic; font-weight: 400; color: var(--ivory); }
+    .wash-tag { font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--champagne); }
+    .wash-lines { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .wash-lines li { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.45; }
+    .wash-lines li b { color: var(--ivory); font-weight: 500; }
+
+    .section-heading {
+      font-family: var(--serif); font-style: italic; font-size: 25px;
+      font-weight: 400; margin: 28px 0 12px; color: var(--ivory);
+    }
+    .section-heading.first { margin-top: 0; }
+
+    .note-row { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .note-row:first-of-type { border-top: 1px solid var(--line); }
+    .note-kicker {
+      font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--champagne); margin-bottom: 5px; font-weight: 500;
+    }
+    .note-text { font-size: 13.5px; line-height: 1.55; color: var(--muted); font-weight: 300; }
+    .note-text b { color: var(--ivory); font-weight: 500; }
+
+    .colophon {
+      margin-top: 38px; padding-top: 18px; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10.5px; color: var(--dim); letter-spacing: 0.08em;
     }
     .colophon b { color: var(--muted); font-weight: 500; }
 
-    /* Minimal modal */
     dialog {
-      background: #1A1613;
-      color: var(--ivory);
-      border: 1px solid var(--line-strong);
-      border-radius: 20px;
-      width: min(92vw, 410px);
-      padding: 22px;
+      background: #1A1613; color: var(--ivory);
+      border: 1px solid var(--line-strong); border-radius: 20px;
+      width: min(92vw, 410px); padding: 22px;
     }
     dialog::backdrop { background: rgba(8, 6, 5, 0.78); backdrop-filter: blur(6px); }
-    dialog h3 {
-      margin: 0 0 6px;
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: 26px;
-      font-weight: 400;
-      color: var(--ivory);
-    }
+    dialog h3 { margin: 0 0 6px; font-family: var(--serif); font-style: italic; font-size: 26px; font-weight: 400; color: var(--ivory); }
     dialog p { margin: 0 0 12px; font-size: 12px; color: var(--muted); font-weight: 300; }
     dialog textarea {
-      width: 100%;
-      background: rgba(255,255,255,0.03);
-      color: var(--ivory);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      font-family: var(--sans);
-      font-size: 12.5px;
-      line-height: 1.5;
-      resize: vertical;
+      width: 100%; background: rgba(255,255,255,0.03); color: var(--ivory);
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+      font-family: var(--sans); font-size: 12.5px; line-height: 1.5; resize: vertical;
     }
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 14px;
-    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
     .modal-actions button { flex: 1; margin-top: 0; }
     .outline-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 12px;
-      font-size: 11.5px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      cursor: pointer;
+      background: transparent; color: var(--muted); border: 1px solid var(--line);
+      border-radius: 999px; padding: 12px; font-size: 11.5px;
+      letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
     }
   </style>
 </head>
@@ -560,14 +494,14 @@
     </div>
 
     <div class="status-strip">
-      <div>
+      <button class="metric-btn" onclick="switchTab('rotate')">
+        <div class="metric-label">Tonight's Pick</div>
+        <div class="metric-val" id="tonightPickVal"><em>Retinoid</em></div>
+      </button>
+      <button class="metric-btn" onclick="switchTab('hair')">
         <div class="metric-label">Next Wash</div>
         <div class="metric-val" id="nextWashVal"><em>01</em> · Scalp Reset</div>
-      </div>
-      <div>
-        <div class="metric-label">AHA/BHA Peel</div>
-        <div class="metric-val" id="peelVal">Ready</div>
-      </div>
+      </button>
       <button class="helmet-chip" id="helmetChip" type="button" aria-pressed="false">
         <svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0v3a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-3Z"/><path d="M12 11h7.5"/></svg>
         Ride Day
@@ -577,6 +511,7 @@
     <nav class="nav" role="tablist">
       <button class="nav-btn active" data-tab="skin">Skin</button>
       <button class="nav-btn" data-tab="hair">Hair</button>
+      <button class="nav-btn" data-tab="rotate">Rotation</button>
       <button class="nav-btn" data-tab="gloss">Gloss</button>
       <button class="nav-btn" data-tab="moto">Helmet</button>
     </nav>
@@ -594,15 +529,17 @@
         </div>
       </div>
 
+      <div id="pmCueContainer"></div>
+
       <div class="night-row" id="nightRow" style="display:none;">
-        <button class="chip active" data-night="retinoid">Retinoid · 4–5×/wk</button>
-        <button class="chip" data-night="tranexamic">Tone · 1×/wk</button>
-        <button class="chip" data-night="peel">Peel · 10–14d</button>
+        <button class="chip active" data-night="retinoid">Retinoid</button>
+        <button class="chip" data-night="tranexamic">Tone Night</button>
+        <button class="chip" data-night="peel">Peel Night</button>
       </div>
 
       <div class="ritual-list" id="skinList"></div>
 
-      <button class="cta-btn" id="peelLogBtn" style="display:none;" onclick="logPeel()">Log Peel Completed Today</button>
+      <button class="cta-btn" id="logNightBtn" style="display:none;" onclick="logTonightDone()">Log Tonight's Routine Done</button>
 
       <div class="actions">
         <button class="text-btn" onclick="resetCurrentSkin()">Reset Checks</button>
@@ -612,11 +549,22 @@
 
     <!-- HAIR -->
     <section class="view" id="view-hair">
+      <div id="scalpCueContainer"></div>
       <div id="washContainer"></div>
       <button class="cta-btn" onclick="advanceWash()">Mark Next Wash Complete</button>
+      <button class="cta-btn subtle" onclick="logItem('scalpSerum')">Log Dry Scalp Serum Tonight</button>
 
-      <h2 class="section-heading">Blowout &amp; Scalp</h2>
+      <h2 class="section-heading">Blowout &amp; Care</h2>
       <div id="blowoutContainer"></div>
+    </section>
+
+    <!-- ROTATION (SMART SCHEDULE + LONG-TERM SWAPS) -->
+    <section class="view" id="view-rotate">
+      <h2 class="section-heading first">Active Rotation</h2>
+      <div id="rotationTracker"></div>
+
+      <h2 class="section-heading">Shelf Upgrade Roadmap</h2>
+      <div id="upgradeList"></div>
     </section>
 
     <!-- GLOSS -->
@@ -640,7 +588,7 @@
       </div>
       <div class="note-row">
         <div class="note-kicker">03 · Maintain &amp; Match</div>
-        <div class="note-text">Retire chamomile lightening washes (<b>Tio Nacho Clareador</b>). Pre-coat ends with Skala or Yamasterol before scalp resets. Colour-match a <b>20" Remy halo</b> only after glossing.</div>
+        <div class="note-text">Retire chamomile lightening washes (<b>Tio Nacho Clareador</b>). Pre-coat ends with Skala or Yamasterol before scalp resets. Refresh gloss every <b>6–8 weeks</b>.</div>
       </div>
     </section>
 
@@ -685,7 +633,7 @@
     const DATA = {
       pat: {
         pill: "My Shelf",
-        sub: "Pat's Shelf · Private on device",
+        sub: "Pat's Shelf · Auto-Rotation On",
         am: [
           { name: "Lukewarm water rinse", note: "Or 1 pump Caudalie Vinoclean only if waking oily" },
           { name: "COSRX Snail 96 Mucin", note: "1–2 pumps on damp skin for instant hydration & bounce" },
@@ -698,13 +646,13 @@
             { name: "Caudalie Vinoclean or CeraVe", note: "Gentle 2nd cleanse — keep scrub bars strictly for body" },
             { name: "COSRX Snail 96 Mucin", note: "Light hydrating buffer layer" },
             { name: "REN Bio Retinoid Serum + Cream", note: "Press 2 drops REN Oil or Rose Hip Oil on top if winter-dry" },
-            { name: "Ordinary PHA 5% Lip Serum + Balm", note: "2–3 nights weekly to smooth winter-dry lips" }
+            { name: "Ordinary PHA 5% Lip Serum + Balm", note: "Use on lip-exfoliation nights (2–3×/wk); plain balm other nights", lipFlag: true }
           ],
           tranexamic: [
             { name: "Natura Chronos Cleansing Oil", note: "First cleanse for SPF & makeup" },
             { name: "Caudalie Vinoclean or CeraVe", note: "Gentle water cleanse" },
             { name: "COSRX Snail 96 Mucin", note: "Damp-skin hydration" },
-            { name: "Boots Tranexamic Acid Serum", note: "Softens uneven tone & post-blemish marks" },
+            { name: "Boots Tranexamic Acid Serum", note: "Softens uneven tone & post-blemish marks (1×/wk)" },
             { name: "REN Bio Retinoid Youth Cream", note: "Barrier seal + overnight lip balm" }
           ],
           peel: [
@@ -742,13 +690,18 @@
         ],
         blowout: [
           { k: "Dyson Airwrap Hold", t: "Damp crown: <b>Color Wow Raise the Root</b> · Lengths: <b>L'Oréal Tecni.ART PLI</b> (or Olaplex Blow Dry Mist) · Dry 80% → Airwrap + cool shot → light mist <b>Elnett</b>." },
-          { k: "Scalp Growth Nights", t: "2–3 evenings/week on a clean, dry scalp: apply <b>Natura Lumina Antiqueda Scalp Serum</b> directly along part lines." },
-          { k: "Smart Off-Face Repurpose", t: "Keep <b>The Ordinary Glycolic 7%</b> for underarms, heels, and legs between Braun IPL sessions to prevent ingrowns." }
+          { k: "Smart Off-Face Repurpose", t: "Use <b>The Ordinary Glycolic 7%</b> on underarms, heels, and legs between Braun IPL sessions to prevent ingrowns." }
+        ],
+        upgrades: [
+          { k: "In 6–8 Weeks · When REN Finishes", t: "Graduate from plant bio-retinoid to a <b>true retinoid</b>: <b>Medik8 Crystal Retinal 3</b> or UK prescription <b>Dermatica / Skin+Me</b> (start 2–3 nights/wk)." },
+          { k: "When Caudalie / CeraVe Finishes", t: "Pull <b>Natura Chronos Limpeza Suave</b> from backstock so every cleanser gets used fresh without cluttering your sink." },
+          { k: "Every 6–8 Weeks · Hair Colour", t: "Refresh <b>Wella Color Touch 4/71 + 1.9%</b> gloss (ends 15m → roots 5m) once warm bands start peeking back." },
+          { k: "Late Feb / March · Clinic Pick", t: "After 6–8 weeks on a locked-in home routine: <b>Medical Microneedling</b> (#1 ROI) · optional <b>Polynucleotides</b> for under-eyes/bounce." }
         ]
       },
       starter: {
         pill: "Share Template",
-        sub: "Universal Rider Template · Editable",
+        sub: "Universal Rider Template · Auto-Rotation On",
         am: [
           { name: "Lukewarm Water Rinse", note: "Preserves morning lipid barrier" },
           { name: "Hydrating Essence", note: "Hyaluronic acid or snail mucin on damp skin" },
@@ -760,13 +713,13 @@
             { name: "Cleansing Oil or Balm", note: "Dissolves SPF & waterproof eye liner cleanly" },
             { name: "Gentle Cream / Foam Wash", note: "Avoid harsh physical scrub bars on the face" },
             { name: "Hydrating Essence", note: "Optional soothing buffer layer" },
-            { name: "Retinal / Retinol + Ceramide Cream", note: "Primary collagen & fine-line active (3–5×/wk)" },
-            { name: "Overnight Lip Mask", note: "Repairs wind & helmet-dry lips" }
+            { name: "Retinal / Retinol + Ceramide Cream", note: "Primary collagen & fine-line active (4–5×/wk)" },
+            { name: "Exfoliating Lip Serum + Balm", note: "2–3 nights/wk for wind & helmet-dry lips", lipFlag: true }
           ],
           tranexamic: [
             { name: "Double Cleanse", note: "Oil cleanse followed by gentle water wash" },
             { name: "Soothing Essence", note: "Snail mucin, panthenol, or centella" },
-            { name: "Tranexamic or Azelaic Acid", note: "Calms redness, pores & uneven tone" },
+            { name: "Tranexamic or Azelaic Acid", note: "Calms redness, pores & uneven tone (1×/wk)" },
             { name: "Ceramide Night Cream", note: "Locks in barrier moisture overnight" }
           ],
           peel: [
@@ -802,11 +755,15 @@
         blowout: [
           { k: "Heat Styling Hold", t: "Root-lift spray at crown · thermo-modelling spray through lengths · dry 80% → style + cool shot → flexible mist." },
           { k: "Coffee-Stop Volume", t: "Flip your part to the opposite side and lift the crown for 10 seconds as soon as your helmet comes off." }
+        ],
+        upgrades: [
+          { k: "After 6–8 Weeks", t: "Step up gently to a stronger retinal/retinoid once your skin barrier handles 4–5 nights/wk with zero flaking." },
+          { k: "Every 6–8 Weeks", t: "Refresh an acidic demi-permanent hair gloss to seal porosity and keep colour rich without root lift." }
         ]
       }
     };
 
-    const KEY = 'pat_ritual_v2_state';
+    const KEY = 'pat_ritual_v3_state';
     const today = new Date().toISOString().slice(0, 10);
     const defaultTod = new Date().getHours() >= 17 ? 'pm' : 'am';
     const urlPreset = new URLSearchParams(window.location.search).get('mode') === 'starter' ? 'starter' : 'pat';
@@ -816,19 +773,30 @@
         preset: urlPreset,
         tab: 'skin',
         tod: defaultTod,
-        night: 'retinoid',
+        night: null, // null = follow smart recommendation automatically
         ride: false,
         washIdx: 0,
         lastWash: null,
         lastPeel: null,
+        lastTone: null,
+        lastLip: null,
+        lastScalpSerum: null,
+        lastGloss: null,
+        lastPmLoggedDate: null,
+        lastPmLoggedType: null,
         date: today,
         checks: {},
         custom: {}
       };
       try {
-        const s = Object.assign(base, JSON.parse(localStorage.getItem(KEY) || '{}'));
+        const raw = localStorage.getItem(KEY) || localStorage.getItem('pat_ritual_v2_state') || '{}';
+        const s = Object.assign(base, JSON.parse(raw));
         if (urlPreset === 'starter' && !localStorage.getItem(KEY)) s.preset = 'starter';
-        if (s.date !== today) { s.date = today; s.checks = {}; }
+        if (s.date !== today) {
+          s.date = today;
+          s.checks = {};
+          s.night = null; // re-evaluate smart pick each new day
+        }
         return s;
       } catch { return base; }
     }
@@ -836,19 +804,54 @@
     let st = load();
     const save = () => localStorage.setItem(KEY, JSON.stringify(st));
 
+    function daysAgo(iso) {
+      if (!iso) return null;
+      return Math.max(0, Math.round((new Date(today) - new Date(iso)) / 86400000));
+    }
+
+    function getRecommendedNight() {
+      const dPeel = daysAgo(st.lastPeel);
+      const dTone = daysAgo(st.lastTone);
+      if (dPeel !== null && dPeel >= 12) {
+        return { type: 'peel', label: 'Peel Night', reason: `Last peel was ${dPeel} days ago (10–14d cycle). Skip retinoid tonight.` };
+      }
+      if (dTone === null && st.lastPmLoggedDate && st.lastPmLoggedDate !== today) {
+        return { type: 'tranexamic', label: 'Tone Night', reason: 'Weekly Tranexamic Acid slot — gentle glow & mark fading.' };
+      }
+      if (dTone !== null && dTone >= 6 && (dPeel === null || dPeel >= 2)) {
+        return { type: 'tranexamic', label: 'Tone Night', reason: `Last Tranexamic night was ${dTone} days ago (1×/wk cycle).` };
+      }
+      return { type: 'retinoid', label: 'Retinoid Night', reason: 'Core 4–5×/wk collagen & smoothing night.' };
+    }
+
+    function activeNightType() {
+      return st.night || getRecommendedNight().type;
+    }
+
+    function isLipDue() {
+      const d = daysAgo(st.lastLip);
+      return d === null || d >= 3;
+    }
+
+    function isScalpSerumDue() {
+      const d = daysAgo(st.lastScalpSerum);
+      return d === null || d >= 3;
+    }
+
     function currentKey() {
-      return st.tod === 'am' ? `${st.preset}_am` : `${st.preset}_pm_${st.night}`;
+      return st.tod === 'am' ? `${st.preset}_am` : `${st.preset}_pm_${activeNightType()}`;
     }
 
     function currentSteps() {
       const k = currentKey();
       if (st.custom[k]) return st.custom[k];
-      return st.tod === 'am' ? DATA[st.preset].am : DATA[st.preset].pm[st.night];
+      return st.tod === 'am' ? DATA[st.preset].am : DATA[st.preset].pm[activeNightType()];
     }
 
-    function daysAgo(iso) {
-      if (!iso) return null;
-      return Math.max(0, Math.round((new Date(today) - new Date(iso)) / 86400000));
+    function switchTab(tab) {
+      st.tab = tab;
+      save();
+      render();
     }
 
     function render() {
@@ -865,24 +868,26 @@
       hc.classList.toggle('on', st.ride);
       hc.setAttribute('aria-pressed', st.ride ? 'true' : 'false');
 
-      // Hero title adapts gracefully
+      const rec = getRecommendedNight();
+      const activeN = activeNightType();
+
       const titles = {
         skin: st.tod === 'am' ? 'Morning Ritual' : 'Evening Ritual',
         hair: 'Hair & Scalp',
+        rotate: 'Rotation',
         gloss: 'Espresso Gloss',
         moto: 'Helmet-Proof'
       };
       document.getElementById('heroTitle').textContent = titles[st.tab];
 
       // Status strip
+      const pickShort = rec.type === 'peel' ? 'Peel Due' : (rec.type === 'tranexamic' ? 'Tone · Tranexamic' : 'Retinoid');
+      document.getElementById('tonightPickVal').innerHTML = st.lastPmLoggedDate === today
+        ? `Done · <em>${st.lastPmLoggedType}</em>`
+        : `<em>${pickShort}</em>`;
+
       const w = d.washes[st.washIdx % d.washes.length];
       document.getElementById('nextWashVal').innerHTML = `<em>${w.num}</em> · ${w.short}`;
-
-      const dp = daysAgo(st.lastPeel);
-      const pv = document.getElementById('peelVal');
-      if (dp === null) pv.innerHTML = '<em>Ready</em>';
-      else if (dp < 10) pv.textContent = `In ${10 - dp}d`;
-      else pv.innerHTML = '<em>Due</em>';
 
       // Nav & views
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === st.tab));
@@ -891,13 +896,29 @@
       // Skin subcontrols
       document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tod === st.tod));
       document.getElementById('nightRow').style.display = st.tod === 'pm' ? 'flex' : 'none';
-      document.querySelectorAll('#nightRow .chip').forEach(c => c.classList.toggle('active', c.dataset.night === st.night));
-      document.getElementById('peelLogBtn').style.display = (st.tod === 'pm' && st.night === 'peel') ? 'block' : 'none';
+      document.querySelectorAll('#nightRow .chip').forEach(c => c.classList.toggle('active', c.dataset.night === activeN));
+
+      // Smart PM cue bar
+      const pmCue = document.getElementById('pmCueContainer');
+      if (st.tod === 'pm') {
+        const loggedToday = st.lastPmLoggedDate === today;
+        const mismatch = st.night && st.night !== rec.type;
+        pmCue.innerHTML = `<div class="cue-bar">
+          <div>
+            <div class="cue-kicker">${loggedToday ? 'Completed Tonight' : 'Recommended Tonight'}</div>
+            <div class="cue-text"><b>${rec.label}</b> — ${rec.reason}</div>
+          </div>
+          ${mismatch ? `<button class="cue-action" onclick="useRecommended()">Use Pick</button>` : ''}
+        </div>`;
+      } else {
+        pmCue.innerHTML = '';
+      }
 
       // Render Skin rows
       const steps = currentSteps();
       const ckPrefix = currentKey();
       let doneN = 0;
+      const lipDue = isLipDue();
       document.getElementById('skinList').innerHTML = steps.map((s, i) => {
         const key = `${ckPrefix}_${i}`;
         const done = !!st.checks[key];
@@ -905,16 +926,34 @@
         const name = (st.ride && s.rideName) ? s.rideName : s.name;
         const note = (st.ride && s.rideNote) ? s.rideNote : s.note;
         const num = String(i + 1).padStart(2, '0');
+        const pill = (s.lipFlag && lipDue) ? '<span class="step-pill">· Due Tonight</span>' : '';
         return `<div class="ritual-row ${done ? 'done' : ''}" onclick="toggle('${key}')">
           <div class="step-num">${num}</div>
-          <div><div class="step-title">${name}</div><div class="step-desc">${note || ''}</div></div>
+          <div><div class="step-title">${name}${pill}</div><div class="step-desc">${note || ''}</div></div>
           <div class="radio"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
         </div>`;
       }).join('');
       document.getElementById('skinCount').textContent = `${doneN}/${steps.length}`;
       document.getElementById('skinBar').style.width = steps.length ? `${(doneN / steps.length) * 100}%` : '0%';
 
-      // Render Hair washes
+      const logBtn = document.getElementById('logNightBtn');
+      if (st.tod === 'pm') {
+        logBtn.style.display = 'block';
+        const labels = { retinoid: 'Retinoid', tranexamic: 'Tone Night', peel: 'Peel Night' };
+        logBtn.textContent = st.lastPmLoggedDate === today
+          ? `Logged Tonight (${st.lastPmLoggedType}) · Tap to Update`
+          : `Complete ${labels[activeN]} & Update Rotation`;
+      } else {
+        logBtn.style.display = 'none';
+      }
+
+      // Hair view
+      const scalpDue = isScalpSerumDue();
+      const dScalp = daysAgo(st.lastScalpSerum);
+      document.getElementById('scalpCueContainer').innerHTML = scalpDue
+        ? `<div class="cue-bar"><div><div class="cue-kicker">Dry Scalp Night · 2–3×/wk</div><div class="cue-text">${dScalp === null ? 'Apply <b>Lumina Antiqueda Scalp Serum</b> on a clean, dry scalp tonight.' : `Last applied ${dScalp}d ago — due tonight on clean, dry scalp.`}</div></div><button class="cue-action" onclick="logItem('scalpSerum')">Log Done</button></div>`
+        : '';
+
       document.getElementById('washContainer').innerHTML = d.washes.map((ws, idx) => {
         const active = idx === (st.washIdx % d.washes.length);
         return `<div class="wash-block ${active ? '' : 'inactive'}">
@@ -929,24 +968,109 @@
       document.getElementById('blowoutContainer').innerHTML = d.blowout.map(b =>
         `<div class="note-row"><div class="note-kicker">${b.k}</div><div class="note-text">${b.t}</div></div>`
       ).join('');
+
+      // Rotation view (all timers in one sleek place!)
+      const trackers = [
+        {
+          id: 'tone',
+          title: 'Boots Tranexamic Acid',
+          cadence: 'Every 6–7 days (1×/wk)',
+          days: daysAgo(st.lastTone),
+          dueAt: 6
+        },
+        {
+          id: 'peel',
+          title: 'Ordinary AHA 30% + BHA 2% Peel',
+          cadence: 'Every 10–14 days · 5–7 min max',
+          days: daysAgo(st.lastPeel),
+          dueAt: 10
+        },
+        {
+          id: 'lip',
+          title: 'Ordinary PHA 5% Lip Serum',
+          cadence: 'Every 2–3 nights',
+          days: daysAgo(st.lastLip),
+          dueAt: 3
+        },
+        {
+          id: 'scalpSerum',
+          title: 'Lumina Antiqueda Scalp Serum',
+          cadence: '2–3×/wk on clean, dry scalp',
+          days: daysAgo(st.lastScalpSerum),
+          dueAt: 3
+        },
+        {
+          id: 'gloss',
+          title: 'At-Home Espresso Gloss (4/71 + 1.9%)',
+          cadence: 'Every 6–8 weeks · zero lift',
+          days: daysAgo(st.lastGloss),
+          dueAt: 42
+        }
+      ];
+
+      document.getElementById('rotationTracker').innerHTML = trackers.map(tr => {
+        const due = tr.days === null || tr.days >= tr.dueAt;
+        const doneToday = tr.days === 0;
+        const sub = tr.days === null
+          ? `${tr.cadence} · Not logged yet`
+          : (tr.days === 0 ? `${tr.cadence} · Logged today` : `${tr.cadence} · Last used ${tr.days}d ago`);
+        const btnText = doneToday ? 'Done Today' : (due ? 'Due · Log' : `In ${tr.dueAt - tr.days}d · Log`);
+        const cls = doneToday ? 'done' : (due ? 'due' : '');
+        return `<div class="rot-row">
+          <div><div class="rot-title">${tr.title}</div><div class="rot-meta">${sub}</div></div>
+          <button class="rot-status ${cls}" onclick="logItem('${tr.id}')">${btnText}</button>
+        </div>`;
+      }).join('');
+
+      document.getElementById('upgradeList').innerHTML = d.upgrades.map(u =>
+        `<div class="note-row"><div class="note-kicker">${u.k}</div><div class="note-text">${u.t}</div></div>`
+      ).join('');
     }
 
     function toggle(key) { st.checks[key] = !st.checks[key]; save(); render(); }
+    function useRecommended() { st.night = null; save(); render(); }
+
+    function logTonightDone() {
+      const n = activeNightType();
+      const names = { retinoid: 'Retinoid', tranexamic: 'Tone Night', peel: 'Peel Night' };
+      st.lastPmLoggedDate = today;
+      st.lastPmLoggedType = names[n];
+      if (n === 'peel') st.lastPeel = today;
+      if (n === 'tranexamic') st.lastTone = today;
+      if (n === 'retinoid' && isLipDue()) st.lastLip = today;
+      // Mark all steps in current PM list checked
+      const steps = currentSteps();
+      const prefix = currentKey();
+      steps.forEach((_, i) => { st.checks[`${prefix}_${i}`] = true; });
+      save();
+      render();
+    }
+
+    function logItem(id) {
+      if (id === 'tone') st.lastTone = today;
+      if (id === 'peel') st.lastPeel = today;
+      if (id === 'lip') st.lastLip = today;
+      if (id === 'scalpSerum') st.lastScalpSerum = today;
+      if (id === 'gloss') st.lastGloss = today;
+      save();
+      render();
+    }
+
     function resetCurrentSkin() {
       const p = currentKey() + '_';
       Object.keys(st.checks).forEach(k => { if (k.startsWith(p)) delete st.checks[k]; });
       save(); render();
     }
+
     function advanceWash() {
       st.washIdx = (st.washIdx + 1) % DATA[st.preset].washes.length;
       st.lastWash = today;
       save(); render();
     }
-    function logPeel() { st.lastPeel = today; save(); render(); }
 
     function openEditor() {
       const steps = currentSteps();
-      document.getElementById('editorHeading').textContent = st.tod === 'am' ? 'Morning Steps' : `Evening · ${st.night}`;
+      document.getElementById('editorHeading').textContent = st.tod === 'am' ? 'Morning Steps' : `Evening · ${activeNightType()}`;
       document.getElementById('editorArea').value = steps.map(s => `${s.name} | ${s.note || ''}`).join('\n');
       document.getElementById('editor').showModal();
     }
@@ -960,7 +1084,7 @@
       save(); closeEditor(); render();
     }
 
-    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => { st.tab = b.dataset.tab; save(); render(); }));
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => { st.tod = b.dataset.tod; save(); render(); }));
     document.querySelectorAll('#nightRow .chip').forEach(c => c.addEventListener('click', () => { st.night = c.dataset.night; save(); render(); }));
     document.getElementById('helmetChip').addEventListener('click', () => { st.ride = !st.ride; save(); render(); });
